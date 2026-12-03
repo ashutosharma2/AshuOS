@@ -1,0 +1,14 @@
+/// The date without the time.
+DateTime dateOnly(DateTime value) =>
+    DateTime(value.year, value.month, value.day);
+
+/// Moves by whole calendar days. Adding 24 hours would drift when clocks
+/// change.
+DateTime addDays(DateTime value, int days) =>
+    DateTime(value.year, value.month, value.day + days);
+
+/// The seven dates of the week that holds [day], Monday first.
+List<DateTime> weekOf(DateTime day) {
+  final monday = addDays(day, 1 - day.weekday);
+  return [for (var i = 0; i < 7; i++) addDays(monday, i)];
+}

@@ -1,3 +1,4 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -5,27 +6,38 @@ import '../../../core/router/app_router.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
+import '../../../core/widgets/ashu_async.dart';
 import '../../../core/widgets/ashu_card.dart';
 import '../../../core/widgets/ashu_page.dart';
+import '../../../core/widgets/ashu_progress_bar.dart';
 import '../../../core/widgets/ashu_section_header.dart';
 import '../../../core/widgets/ashu_states.dart';
+import '../../../shared/widgets/life_area_label.dart';
+import '../../../shared/widgets/sample_notice.dart';
+import '../domain/character_stat.dart';
+import 'stat_providers.dart';
 
-class ProfileScreen extends StatelessWidget {
+class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => AshuPage(
+  Widget build(BuildContext context, WidgetRef ref) => AshuPage(
     title: 'Profile',
     subtitle: 'How you are developing over time.',
     children: [
-      const AshuEmptyState(
-        icon: Icons.insights_outlined,
-        title: 'No activity yet',
-        message:
-            'Your stats and your year of activity will build up here from '
-            'what you actually do.',
+      AshuAsync<List<CharacterStat>>(
+        value: ref.watch(statsProvider),
+        what: 'your stats',
+        onRetry: () => ref.invalidate(statsProvider),
+        isEmpty: (stats) => stats.isEmpty,
+        empty: const AshuEmptyState(
+          icon: Icons.insights_outlined,
+          title: 'No activity yet',
+          message: 'Your stats will build up here from what you actually do.',
+        ),
+        builder: _Stats.new,
       ),
-      const SizedBox(height: AppSpacing.major),
+      const SizedBox(height: AppSpacing.section),
       const AshuSectionHeader(title: 'About this app'),
       _Row(
         icon: Icons.palette_outlined,
@@ -42,6 +54,82 @@ class ProfileScreen extends StatelessWidget {
             showLicensePage(context: context, applicationName: 'AshuOS'),
       ),
     ],
+  );
+}
+
+class _Stats extends StatelessWidget {
+  const _Stats(this.stats);
+
+  final List<CharacterStat> stats;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const SampleNotice(),
+      for (final priority in StatPriority.values)
+        if (statsWith(priority, stats) case final group when group.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.large),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AshuSectionHeader(title: priority.label),
+                LayoutBuilder(
+                  builder: (context, box) {
+                    final columns = box.maxWidth >= 640 ? 2 : 1;
+                    const gap = AppSpacing.standard;
+                    final width =
+                        (box.maxWidth - gap * (columns - 1)) / columns;
+                    return Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
+                      children: [
+                        for (final stat in group)
+                          SizedBox(width: width, child: _StatCard(stat)),
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
+          ),
+    ],
+  );
+}
+
+class _StatCard extends StatelessWidget {
+  const _StatCard(this.stat);
+
+  final CharacterStat stat;
+
+  @override
+  Widget build(BuildContext context) => AshuCard(
+    padding: const EdgeInsets.all(AppSpacing.standard),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Icon(stat.area.icon, color: AppColors.accent),
+            const SizedBox(width: AppSpacing.small),
+            Expanded(child: Text(stat.area.label, style: AppText.cardTitle)),
+            const SizedBox(width: AppSpacing.small),
+            Text(
+              'Level ${stat.level}',
+              style: AppText.label.copyWith(fontFeatures: AppText.tabular),
+            ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.small),
+        AshuProgressBar(
+          value: stat.progress,
+          label: '${stat.area.label}, towards level ${stat.level + 1}',
+        ),
+        const SizedBox(height: AppSpacing.compact),
+        Text('${stat.weight}% of your attention', style: AppText.metadata),
+      ],
+    ),
   );
 }
 
