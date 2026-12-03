@@ -1,0 +1,76 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../features/design_gallery/presentation/design_gallery_screen.dart';
+import '../../features/goals/presentation/goals_screen.dart';
+import '../../features/habits/presentation/habits_screen.dart';
+import '../../features/home/presentation/home_screen.dart';
+import '../../features/memories/presentation/memories_screen.dart';
+import '../../features/profile/presentation/profile_screen.dart';
+import '../shell/ashu_shell.dart';
+import '../widgets/ashu_page.dart';
+import '../widgets/ashu_states.dart';
+import 'destinations.dart';
+
+/// Addresses that are not one of the five main sections.
+abstract final class AppRoutes {
+  static final designGallery = '${Destination.profile.path}/design';
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final router = GoRouter(
+    initialLocation: Destination.home.path,
+    routes: [
+      GoRoute(path: '/', redirect: (_, _) => Destination.home.path),
+      StatefulShellRoute.indexedStack(
+        builder: (_, _, shell) => AshuShell(navigationShell: shell),
+        branches: [
+          for (final item in Destination.values)
+            StatefulShellBranch(
+              routes: [
+                GoRoute(
+                  path: item.path,
+                  pageBuilder: (_, state) => NoTransitionPage(
+                    key: state.pageKey,
+                    child: _screenFor(item),
+                  ),
+                  routes: [
+                    if (item == Destination.profile)
+                      GoRoute(
+                        path: 'design',
+                        builder: (_, _) =>
+                            const Scaffold(body: DesignGalleryScreen()),
+                      ),
+                  ],
+                ),
+              ],
+            ),
+        ],
+      ),
+    ],
+    errorBuilder: (context, _) => Scaffold(
+      body: AshuPage(
+        title: 'Page not found',
+        children: [
+          AshuErrorState(
+            title: 'There is nothing at this address',
+            message: 'Go back to Home to carry on.',
+            retryLabel: 'Go to Home',
+            onRetry: () => context.go(Destination.home.path),
+          ),
+        ],
+      ),
+    ),
+  );
+  ref.onDispose(router.dispose);
+  return router;
+});
+
+Widget _screenFor(Destination item) => switch (item) {
+  Destination.home => const HomeScreen(),
+  Destination.goals => const GoalsScreen(),
+  Destination.habits => const HabitsScreen(),
+  Destination.memories => const MemoriesScreen(),
+  Destination.profile => const ProfileScreen(),
+};
