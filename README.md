@@ -2,66 +2,88 @@
 
 **Big ambitions stay vague when nothing connects them to what I do each day.**
 
-AshuOS is a personal life-design system: *build the life you envision.* It turns a vision into goals, goals into milestones and systems, and systems into daily actions. Then it tracks whether those actions add up to real progress, and makes room for a weekly reflection. It's one Flutter app for Android, iOS, macOS, Windows and the web.
+AshuOS is a personal life operating system: *build the life you envision.* It helps me choose what matters, turns ambitions into daily actions, shows how I'm developing, and keeps the experiences along the way. It's built for one person, and it's one Flutter app for iOS, macOS, Android, Windows and the web.
 
 **[Read the project story](docs/project-story.md)**: the problems, decisions and fixes behind AshuOS, in SOART format.
 
 ## How it works
 
-Planned. Everything in AshuOS follows one chain:
+Planned. Everything follows one chain:
 
-**Vision → Goals → Milestones → Systems → Habits → Daily actions → Progress → Reflection**
+**Vision → Goals → Milestones → Projects and systems → Tasks → Progress → Reflection**
 
-A vision describes who I want to become. Goals make it measurable, systems and habits make it repeatable, and daily actions are what actually gets done. An image on the Vision Board is inspiration only: it never counts as progress. Suggested routines are proposals, and nothing gets scheduled until I approve it.
-
-This section gets filled in as phases A–C land.
+- **Plan:** decide what matters. AshuOS suggests, and I approve, change or reject.
+- **Execute:** know what to do next.
+- **Develop:** see progress across eight areas of life. There is no single life score, and a missed day is never punished.
+- **Remember:** keep photos, places and moments, and look back on them.
 
 ## Status
 
-Every screen is built on sample data first (phases A–E); the Supabase backend comes after.
-
 | Phase | | |
 |---|---|---|
-| A Design foundation | ⏳ | Docs set up. Next: the Flutter app, the emerald dark theme, design tokens, typography, components and breakpoints |
-| B Application shell | | Desktop sidebar, mobile bottom bar with a More screen, page transitions, settings |
-| C Core experience | | Dashboard, Vision Board and vision detail, Life Systems, goals and milestones |
-| D Hobbies | | Hobby overview, the five hobby cards, a page for each hobby |
-| E Supporting modules | | Fitness, academics, career, finance, personal growth, calendar, experience library, insights, weekly review |
-| Backend | | Supabase auth, database schema, migrations, row-level security, real repositories |
-| Integration | | Real data everywhere, analytics, performance, polish |
+| A Design foundation | ✅ | The app, Inter, colours, reusable parts, and five sections with navigation for phone, tablet and computer. The sections are still empty |
+| B Application shell | ⏳ | Next: sample content in all five sections |
+| C Goals and tasks | | Goals, milestones, projects, systems, tasks |
+| D Daily planner | | Suggested priorities and a plan I approve |
+| E Character stats | | Eight areas of development |
+| F Contribution grid | | A year of real activity |
+| G Recaps | | Daily, weekly, monthly |
+| H Memories | | Photos, places, reflections |
+| I Vision Board | | Inspiration, linked to goals |
+| J Notifications | | Reminders I control |
+| K Backend and polish | | Supabase, syncing, export |
 
 ## Architecture
 
-Solid boxes and arrows are built; dashed ones are planned. **[All architecture diagrams](docs/architecture.md)**.
+Solid is built; dashed is planned. **[All diagrams](docs/architecture.md)**.
 
 ```mermaid
 flowchart LR
-    Vision --> Goals --> Milestones --> Systems --> Habits --> Actions["Daily actions"] --> Progress --> Review["Weekly review"]
-    Review -. "adjust" .-> Systems
+    Main["main.dart"] --> App["app.dart<br/>theme, router"]
+    App --> Shell["Navigation shell<br/>phone, tablet, computer"]
+    Shell --> Home & Goals & Habits & Memories & Profile
+    Profile --> Gallery["Design system"]
+    Home & Goals & Habits & Memories & Profile -.-> Repos["Repositories"]
 
-    class Vision,Goals,Milestones,Systems,Habits,Actions,Progress,Review planned
+    class Repos planned
     classDef planned stroke-dasharray: 5 5
 ```
 
-The order comes from the spec. How the pieces link to each other, and how progress flows back up the chain, is still open and gets its own ADR.
-
 ## Key decisions
-
-No ADRs yet. Each non-obvious decision gets an ADR in [docs/adr/](docs/adr/) and a row here.
 
 | ADR | Decision | Why |
 |---|---|---|
+| [001](docs/adr/001-bundle-inter.md) | Ship Inter inside the app | It looks right on the first launch, with or without internet |
+| [002](docs/adr/002-readable-colours.md) | Every text colour is readable on every surface | Two colours in the first palette were too faint for small text |
+| [003](docs/adr/003-five-sections-three-layouts.md) | Five sections, three layouts | Thirteen sections don't fit a phone |
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `docs/` | [Project story](docs/project-story.md), [ADRs](docs/adr/) and [architecture diagrams](docs/architecture.md) |
-| `.github/` | The pull request template |
-| `LOG.md`, `NEXT.md`, `BACKLOG.md` | Build log (one line per session), the next single task, parked ideas |
-
-The Flutter app (`lib/`, `test/` and the platform folders) arrives with phase A.
+| `lib/core/` | Design tokens and theme, reusable parts, router, navigation shell |
+| `lib/features/` | One folder per section, plus the design system screen |
+| `assets/fonts/` | Inter and its licence |
+| `test/` | Tests for colours, text, parts, navigation and layout |
+| `ios/`, `macos/`, `android/`, `windows/`, `web/` | The platform projects |
+| `docs/` | [Project story](docs/project-story.md), [decisions](docs/adr/), [diagrams](docs/architecture.md) |
+| `LOG.md`, `NEXT.md`, `BACKLOG.md` | Build log, the next task, everything waiting |
 
 ## Running locally
 
-You need Flutter 3.50 (Dart 3.14). The commands to run the app and its tests go here once the app is scaffolded.
+You need Flutter 3.50 (Dart 3.14).
+
+```sh
+flutter pub get
+flutter run -d chrome    # in the browser
+flutter run -d macos     # as a Mac app
+flutter build ios --simulator
+```
+
+Running on the iOS Simulator also needs an iOS runtime, installed from Xcode, Settings, Components.
+
+```sh
+dart format lib test
+flutter analyze
+flutter test
+```

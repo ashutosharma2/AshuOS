@@ -1,18 +1,17 @@
-# Next session: one task
+# Next: one task
 
-**Phase A: scaffold the Flutter app and build the Emerald design foundation**
+**Phase B: fill the five sections with sample content**
 
-Everything else is drawn with these tokens and components, so they come first.
+The app opens and all five sections work, but each one is empty. Give them realistic content so the design can be judged before real data arrives.
 
-1. Decide how Inter gets into the app (bundled font files or the `google_fonts` package).
-2. Scaffold the app for Android, iOS, macOS, Windows and web, and add the packages from the spec.
-3. Design tokens: the emerald palette, the type scale with tabular numerals for numbers, 4 px spacing, radii, animation timings and breakpoints. Decide what to do about `textMuted` and `accentMuted`, which fall below 4.5:1 contrast on cards.
-4. The reusable components and a dark theme built from the tokens.
+1. Invented sample data behind a repository interface, so saved data can replace it later. Nothing personal: this repository is public.
+2. Home first: today's focus, two or three priorities, a short task list, and recent memories.
+3. Then Goals, Habits, Memories and Profile.
+4. Mark sample content as sample in the app.
 
-Done when: the app runs on macOS and the web with the emerald theme, a screen shows the tokens and components, and `flutter analyze` and `flutter test` are clean.
+Done when: all five sections show sample content on a phone, a tablet and a computer, with loading, empty and error states tested.
 
 ## End of every phase
-- Update README.md (status table, key decisions) and docs/architecture.md (all diagrams; solid = built, dashed = planned).
-- Update docs/project-story.md: new actions, results and every real error hit (problem, cause, fix, lesson).
-- Run `flutter analyze` and `flutter test`; both must be clean. Run the app and look at it on desktop and mobile sizes.
+- Update README.md, docs/architecture.md (solid = built, dashed = planned) and docs/project-story.md.
+- Run `dart format`, `flutter analyze` and `flutter test`. Run the app and look at it.
 - Commit, add one line to LOG.md, set the next single task here.
