@@ -1,6 +1,6 @@
 # ADR-002: Every text colour is readable on every surface
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-03
 
 ## Scenario

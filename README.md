@@ -21,9 +21,9 @@ Planned. Everything follows one chain:
 
 | Phase | | |
 |---|---|---|
-| A Design foundation | ✅ | The app, Inter, colours, reusable parts, and five sections with navigation for phone, tablet and computer. The sections are still empty |
-| B Application shell | ⏳ | Next: sample content in all five sections |
-| C Goals and tasks | | Goals, milestones, projects, systems, tasks |
+| A Design foundation | ✅ | The app, Inter, colours, reusable parts, and five sections with navigation for phone, tablet and computer |
+| B Application shell | ✅ | Sample content in all five sections, clearly marked. Nothing is saved yet |
+| C Goals and tasks | ⏳ | Next: how goals and tasks link, then saving them on the device |
 | D Daily planner | | Suggested priorities and a plan I approve |
 | E Character stats | | Eight areas of development |
 | F Contribution grid | | A year of real activity |
@@ -43,9 +43,11 @@ flowchart LR
     App --> Shell["Navigation shell<br/>phone, tablet, computer"]
     Shell --> Home & Goals & Habits & Memories & Profile
     Profile --> Gallery["Design system"]
-    Home & Goals & Habits & Memories & Profile -.-> Repos["Repositories"]
+    Home & Goals & Habits & Memories & Profile --> Repos["Repositories"]
+    Repos --> Sample["Sample content"]
+    Repos -.-> Saved["Saved on the device"]
 
-    class Repos planned
+    class Saved planned
     classDef planned stroke-dasharray: 5 5
 ```
 
@@ -62,9 +64,10 @@ flowchart LR
 | Path | Contents |
 |---|---|
 | `lib/core/` | Design tokens and theme, reusable parts, router, navigation shell |
-| `lib/features/` | One folder per section, plus the design system screen |
+| `lib/features/` | One folder per section, each with its rules (`domain`), content (`data`) and screens (`presentation`) |
+| `lib/shared/` | Things several sections use: life areas, dates, small widgets |
 | `assets/fonts/` | Inter and its licence |
-| `test/` | Tests for colours, text, parts, navigation and layout |
+| `test/` | Tests for colours, text, parts, navigation, layout, rules and screens |
 | `ios/`, `macos/`, `android/`, `windows/`, `web/` | The platform projects |
 | `docs/` | [Project story](docs/project-story.md), [decisions](docs/adr/), [diagrams](docs/architecture.md) |
 | `LOG.md`, `NEXT.md`, `BACKLOG.md` | Build log, the next task, everything waiting |

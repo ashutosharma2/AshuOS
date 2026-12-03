@@ -3,16 +3,16 @@
 ## Summary (SOART)
 
 - **Scenario:** AshuOS turns a personal vision into goals, systems and daily actions, and tracks the progress they create, in one Flutter app for mobile, desktop and web.
-- **Obstacle:** the navigation and design are built, but no data is stored yet, and how goals, tasks and progress link is still open.
+- **Obstacle:** the navigation and design are built, but the content is sample content and nothing is saved yet, and how goals, tasks and progress link is still open.
 - **Action:** one diagram per view of the system, drawn from the code as it is. Solid lines and boxes are built; dashed ones are planned.
-- **Result:** the app's parts, the planned chain and the planned data flow.
+- **Result:** the app's parts, the planned chain and the data flow.
 - **Troubleshooting:** the diagrams are only useful while they're accurate, so they're updated at the end of every phase, alongside the README.
 
 **Contents**
 
 1. [App structure](#1-app-structure)
 2. [The chain](#2-the-chain)
-3. [Planned data flow](#3-planned-data-flow)
+3. [Data flow](#3-data-flow)
 
 ---
 
@@ -47,19 +47,21 @@ flowchart LR
     classDef planned stroke-dasharray: 5 5
 ```
 
-## 3. Planned data flow
+## 3. Data flow
 
-Every meaningful action becomes one event. The activity grid, stats and recaps all read the same events, so nothing is counted twice.
+Each screen asks a repository for its content. Today that's invented sample content, kept only while the app is open. Swapping in saved data later doesn't change the screens.
+
+Planned: every meaningful action becomes one event. The activity grid, stats and recaps all read the same events, so nothing is counted twice.
 
 ```mermaid
 flowchart LR
-    Screens -.-> Logic["App logic (Riverpod)"] -.-> Repos["Repositories"]
-    Repos -.-> Sample["Sample data"]
+    Screens --> Logic["App logic (Riverpod)"] --> Repos["Repositories"]
+    Repos --> Sample["Sample content"]
     Repos -.-> Device["Saved on the device"]
     Repos -.-> Supabase[("Supabase, phase K")]
     Logic -. "records" .-> Events["Event history"]
     Events -.-> Grid["Activity grid"] & Stats["Character stats"] & Recaps
 
-    class Screens,Logic,Repos,Sample,Device,Supabase,Events,Grid,Stats,Recaps planned
+    class Device,Supabase,Events,Grid,Stats,Recaps planned
     classDef planned stroke-dasharray: 5 5
 ```
