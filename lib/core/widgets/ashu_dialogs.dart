@@ -40,22 +40,28 @@ Future<bool> showAshuConfirm(
   return answer ?? false;
 }
 
-/// Opens a panel that slides up from the bottom of the screen.
+/// Opens a panel that slides up from the bottom of the screen. A form passes
+/// [isForm], so a stray tap or swipe never throws away what was typed.
 Future<T?> showAshuSheet<T>(
   BuildContext context, {
   required String title,
   required WidgetBuilder builder,
+  bool isForm = false,
 }) {
   return showModalBottomSheet<T>(
     context: context,
+    // Covers the navigation too, so you cannot wander off with a form open.
+    useRootNavigator: true,
     isScrollControlled: true,
     useSafeArea: true,
-    showDragHandle: true,
+    showDragHandle: !isForm,
+    enableDrag: !isForm,
+    isDismissible: !isForm,
     constraints: const BoxConstraints(maxWidth: 640),
     builder: (context) => Padding(
       padding: EdgeInsets.fromLTRB(
         AppSpacing.cardPadding,
-        0,
+        isForm ? AppSpacing.large : 0,
         AppSpacing.cardPadding,
         AppSpacing.large + MediaQuery.viewInsetsOf(context).bottom,
       ),

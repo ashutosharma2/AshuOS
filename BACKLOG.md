@@ -4,7 +4,7 @@ Work in order. A phase starts when the one before it works and is tested.
 
 ## Questions to settle
 
-- [ ] **Saving on the device.** The roadmap adds saved data in phase K, but the activity grid (F) and recaps (G) need real records. Suggested: save on the device from the start of phase C
+- [x] **Saving on the device.** Settled: from phase C, with sembast (ADR-005)
 - [ ] **Habits** are a main section but belong to no phase. Suggested: phase C
 - [ ] **Memories** (H) come after recaps (G), which use them. Suggested: swap them
 - [ ] **Earlier modules.** The academics, finance and career trackers and the five hobby pages aren't in the new spec. Parked under Later, not dropped
@@ -28,10 +28,15 @@ Work in order. A phase starts when the one before it works and is tested.
 - [ ] Dates in the reader's own format (they use the American order for now)
 
 ## C Goals and tasks
-- [ ] Decide how vision, goals, milestones, projects, systems and tasks link (its own ADR)
+- [x] Decide how goals, milestones and tasks link (ADR-004)
+- [x] Save on the device (ADR-005)
+- [x] Goals and milestones: create, edit, finish, delete
+- [x] Tasks: create, edit, complete, delete, filter by area and by done
 - [ ] One history of events that the grid, stats and recaps all read, with no double counting and a way to correct mistakes
-- [ ] Life areas, vision items, goals, milestones, projects, systems
-- [ ] Tasks: create, edit, complete, postpone, filter
+- [ ] Vision items, projects and systems
+- [ ] Goals: importance. Milestones: target dates and their own order
+- [ ] Tasks: postpone, cancel, deadlines, and which must come first
+- [ ] Refresh Today when the app stays open past midnight
 
 ## D Daily planner
 - [ ] Today's focus, suggested priorities and order, task estimates

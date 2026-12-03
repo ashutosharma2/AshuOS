@@ -125,6 +125,20 @@ abstract final class AppTheme {
           borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
         ),
       ),
+      snackBarTheme: const SnackBarThemeData(
+        backgroundColor: AppColors.surfaceHover,
+        contentTextStyle: AppText.body,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: AppRadii.button),
+      ),
+      datePickerTheme: const DatePickerThemeData(
+        backgroundColor: AppColors.surfaceElevated,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(
+          borderRadius: AppRadii.largeCard,
+          side: BorderSide(color: AppColors.border),
+        ),
+      ),
       tooltipTheme: const TooltipThemeData(
         decoration: BoxDecoration(
           color: AppColors.surfaceHover,

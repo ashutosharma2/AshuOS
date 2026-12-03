@@ -1,0 +1,48 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:sembast/sembast.dart';
+
+import 'open_database_web.dart' if (dart.library.io) 'open_database_io.dart';
+
+/// Where everything is saved on this device (ADR-005).
+final databaseProvider = FutureProvider<Database>((ref) async {
+  final database = await openAppDatabase();
+  ref.onDispose(database.close);
+  return database;
+});
+
+/// Opens the database again, but only if opening it is what failed.
+void reopenDatabase(WidgetRef ref) {
+  if (ref.read(databaseProvider.exists) &&
+      ref.read(databaseProvider).hasError) {
+    ref.invalidate(databaseProvider);
+  }
+}
+
+/// Raised by one whenever the shape of the saved records changes.
+const databaseVersion = 1;
+
+/// Never throws saved data away. The default mode replaces a damaged database
+/// with an empty one. This mode refuses to open it instead.
+final openMode = DatabaseMode.create;
+
+/// The saved records, by kind.
+abstract final class Stores {
+  static final goals = stringMapStoreFactory.store('goals');
+  static final tasks = stringMapStoreFactory.store('tasks');
+}
+
+final changeQueueProvider = Provider<ChangeQueue>((ref) => ChangeQueue());
+
+/// Runs changes one at a time, so a quick second change never overwrites the
+/// first.
+class ChangeQueue {
+  Future<void> _last = Future.value();
+
+  Future<T> run<T>(Future<T> Function() change) {
+    final result = _last.then((_) => change());
+    // A change that fails must not stop the ones behind it. Its own caller
+    // still gets the error.
+    _last = result.then<void>((_) {}, onError: (_) {});
+    return result;
+  }
+}

@@ -1,17 +1,21 @@
-import 'package:ashuos/features/goals/data/sample_goal_repository.dart';
+import 'package:ashuos/core/utils/check_text.dart';
+import 'package:ashuos/features/goals/data/goal_record.dart';
 import 'package:ashuos/features/goals/domain/goal.dart';
 import 'package:ashuos/features/habits/data/sample_habit_repository.dart';
 import 'package:ashuos/features/habits/domain/habit.dart';
-import 'package:ashuos/features/home/data/sample_day_repository.dart';
-import 'package:ashuos/features/home/domain/day.dart';
-import 'package:ashuos/features/home/domain/duration_text.dart';
 import 'package:ashuos/features/memories/data/sample_memory_repository.dart';
 import 'package:ashuos/features/memories/domain/memory.dart';
 import 'package:ashuos/features/profile/data/sample_stat_repository.dart';
 import 'package:ashuos/features/profile/domain/character_stat.dart';
+import 'package:ashuos/features/tasks/data/task_record.dart';
+import 'package:ashuos/features/tasks/domain/duration_text.dart';
+import 'package:ashuos/features/tasks/domain/task.dart';
+import 'package:ashuos/features/tasks/domain/task_lists.dart';
 import 'package:ashuos/shared/models/life_area.dart';
 import 'package:ashuos/shared/utils/dates.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import '../fixtures.dart';
 
 final today = DateTime(2026, 12, 3, 18, 30); // A Thursday.
 
@@ -36,47 +40,7 @@ void main() {
     });
   });
 
-  group('the day plan', () {
-    const plan = DayPlan(
-      focus: 'Focus',
-      schedule: [],
-      tasks: [
-        DayTask(
-          id: 'a',
-          title: 'A',
-          area: LifeArea.physical,
-          minutes: 30,
-          isPriority: true,
-        ),
-        DayTask(
-          id: 'b',
-          title: 'B',
-          area: LifeArea.intellect,
-          minutes: 45,
-          isDone: true,
-        ),
-      ],
-    );
-
-    test('counts what is done and what time is left', () {
-      expect(plan.doneCount, 1);
-      expect(plan.minutesLeft, 30);
-      expect(plan.priorities.single.id, 'a');
-      expect(plan.others.single.id, 'b');
-    });
-
-    test('ticking changes one task, and ticking again undoes it', () {
-      final ticked = plan.withTaskToggled('a');
-      expect(ticked.doneCount, 2);
-      expect(ticked.minutesLeft, 0);
-      expect(plan.doneCount, 1, reason: 'the old plan is unchanged');
-      expect(ticked.withTaskToggled('a').doneCount, 1);
-    });
-
-    test('ticking an unknown task changes nothing', () {
-      expect(plan.withTaskToggled('zzz').doneCount, 1);
-    });
-
+  group('durations', () {
     for (final (minutes, text) in [
       (0, '0 min'),
       (59, '59 min'),
@@ -90,15 +54,124 @@ void main() {
     }
   });
 
+  group('titles and notes', () {
+    test('a title needs something in it, and not too much', () {
+      expect(titleProblem('Swim'), isNull);
+      expect(titleProblem('   '), 'Give it a name.');
+      expect(titleProblem('a' * 120), isNull);
+      expect(titleProblem(' ${'a' * 120} '), isNull);
+      expect(
+        titleProblem('a' * 121),
+        'That is 121 characters. Shorten it to 120.',
+      );
+    });
+
+    test('a note can be empty', () {
+      expect(noteProblem(''), isNull);
+      expect(noteProblem('a' * 1001), contains('Shorten it to 1000'));
+    });
+  });
+
+  group('today', () {
+    List<String> ids(Iterable<Task> tasks) => [for (final t in tasks) t.id];
+
+    test('sorts tasks into what to do first, today and any day', () {
+      final found = TodayTasks(testTasks, testNow);
+      expect(ids(found.first), ['draft', 'swim']);
+      expect(ids(found.others), ['chapter', 'budget']);
+      expect(ids(found.anyDay), ['call']);
+      expect(found.doneCount, 1);
+      expect(found.total, 4);
+      expect(found.minutesLeft, 105);
+      expect(found.someUnknown, isFalse);
+    });
+
+    test('leaves out later days and what was finished before today', () {
+      final found = TodayTasks([
+        testTask('later', day: addDays(testToday, 1)),
+        testTask('old', day: testToday, completedAt: DateTime(2026, 12, 2, 23)),
+        testTask('old any', completedAt: DateTime(2026, 12, 2, 23)),
+      ], testNow);
+      expect(found.isEmpty, isTrue);
+    });
+
+    test('a task finished today stays where it was', () {
+      final done = DateTime(2026, 12, 3, 8);
+      final found = TodayTasks([
+        testTask('any', completedAt: done),
+        testTask('overdue', day: DateTime(2026, 12), completedAt: done),
+        testTask('early', day: DateTime(2026, 12, 9), completedAt: done),
+      ], testNow);
+      expect(ids(found.anyDay), ['any']);
+      expect(ids(found.others), ['overdue', 'early']);
+      expect(found.doneCount, 2);
+    });
+
+    test('says when an estimate is missing', () {
+      final found = TodayTasks([
+        testTask('a', day: testToday, minutes: 20),
+        testTask('b', day: testToday),
+      ], testNow);
+      expect(found.minutesLeft, 20);
+      expect(found.someUnknown, isTrue);
+    });
+  });
+
+  group('task lists', () {
+    List<String> ids(Iterable<Task> tasks) => [for (final t in tasks) t.id];
+
+    test('to do: the soonest first, then those without a day', () {
+      expect(ids(openTasks(testTasks)), [
+        'budget',
+        'draft',
+        'swim',
+        'boots',
+        'call',
+      ]);
+      expect(ids(openTasks(testTasks, area: LifeArea.physical)), ['swim']);
+    });
+
+    test('on the same day, what to do first comes first', () {
+      final found = openTasks([
+        testTask('a', day: testToday),
+        testTask('b', day: testToday, isPriority: true, createdMinute: 5),
+      ]);
+      expect(ids(found), ['b', 'a']);
+    });
+
+    test('done: the latest first', () {
+      expect(ids(doneTasks(testTasks)), ['chapter', 'notes']);
+    });
+
+    test('a goal’s tasks: to do, then done, and nobody else’s', () {
+      final found = tasksOfGoal([
+        ...testTasks,
+        testTask('more', goalId: 'read'),
+      ], 'read');
+      expect(ids(found), ['more', 'chapter', 'notes']);
+    });
+
+    test('finishing and reopening keeps everything else', () {
+      final task = testTasks[1];
+      final reopened = task.finished(testNow).finished(null);
+      expect(task.finished(testNow).isDoneOn(testToday), isTrue);
+      expect(taskToRecord(reopened), taskToRecord(task));
+    });
+  });
+
   group('goals', () {
     Goal goal(List<bool> done) => Goal(
       id: 'g',
       title: 'G',
-      why: 'W',
       area: LifeArea.intellect,
+      createdAt: testNow,
       milestones: [
         for (final (i, isDone) in done.indexed)
-          Milestone(title: 'M$i', doneWhen: 'D', isDone: isDone),
+          Milestone(
+            id: 'm$i',
+            title: 'M$i',
+            completedAt: isDone ? testNow : null,
+          ),
       ],
     );
 
@@ -106,6 +179,7 @@ void main() {
       expect(goal([true, false, false, true]).progress, 0.5);
       expect(goal([true, true]).progress, 1);
       expect(goal([false]).progress, 0);
+      expect(goal([false]).progressText, '0 of 1 milestone');
     });
 
     test('a goal without milestones has no progress', () {
@@ -117,6 +191,27 @@ void main() {
     test('next is the first unfinished milestone', () {
       expect(goal([true, false, false]).next!.title, 'M1');
       expect(goal([true, true]).next, isNull);
+    });
+
+    test('a milestone can be added, changed in place and removed', () {
+      final added = goal([true])
+          .withMilestone(const Milestone(id: 'new', title: 'New'));
+      expect([for (final m in added.milestones) m.id], ['m0', 'new']);
+      final changed = added.withMilestone(
+        const Milestone(id: 'm0', title: 'Renamed'),
+      );
+      expect([for (final m in changed.milestones) m.id], ['m0', 'new']);
+      expect(changed.milestone('m0')!.title, 'Renamed');
+      expect(changed.withoutMilestone('m0').milestones.single.id, 'new');
+    });
+
+    test('finishing and reopening keeps everything else', () {
+      final read = testGoals.first;
+      expect(read.finished(testNow).isDone, isTrue);
+      expect(
+        goalToRecord(read.finished(testNow).finished(null)),
+        goalToRecord(read),
+      );
     });
   });
 
@@ -220,13 +315,6 @@ void main() {
 
     test('ids are unique', () async {
       for (final ids in [
-        [
-          for (final t in (await const SampleDayRepository().planFor(
-            today,
-          )).tasks)
-            t.id,
-        ],
-        [for (final g in await SampleGoalRepository(today).all()) g.id],
         [for (final h in await SampleHabitRepository(today).all()) h.id],
         [for (final m in await SampleMemoryRepository(today).all()) m.id],
       ]) {
@@ -240,13 +328,6 @@ void main() {
       }
       for (final memory in await SampleMemoryRepository(today).all()) {
         expect(memory.date.isAfter(today), isFalse);
-      }
-    });
-
-    test('schedule blocks end after they start', () async {
-      final plan = await const SampleDayRepository().planFor(today);
-      for (final block in plan.schedule) {
-        expect(block.end.isAfter(block.start), isTrue);
       }
     });
   });

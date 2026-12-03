@@ -11,6 +11,7 @@ class AshuPage extends StatelessWidget {
     required this.children,
     this.subtitle,
     this.leading,
+    this.actions = const [],
     super.key,
   });
 
@@ -19,6 +20,9 @@ class AshuPage extends StatelessWidget {
 
   /// Shown above the title, such as a back button.
   final Widget? leading;
+
+  /// Buttons beside the title, or below it where there is no room.
+  final List<Widget> actions;
   final List<Widget> children;
 
   @override
@@ -53,14 +57,33 @@ class AshuPage extends StatelessWidget {
                   ),
                   const SizedBox(height: AppSpacing.compact),
                 ],
-                Semantics(
-                  header: true,
-                  child: Text(title, style: AppText.pageTitle),
+                Wrap(
+                  alignment: WrapAlignment.spaceBetween,
+                  spacing: AppSpacing.large,
+                  runSpacing: AppSpacing.standard,
+                  children: [
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Semantics(
+                          header: true,
+                          child: Text(title, style: AppText.pageTitle),
+                        ),
+                        if (subtitle != null) ...[
+                          const SizedBox(height: AppSpacing.micro),
+                          Text(subtitle!, style: AppText.secondary),
+                        ],
+                      ],
+                    ),
+                    if (actions.isNotEmpty)
+                      Wrap(
+                        spacing: AppSpacing.compact,
+                        runSpacing: AppSpacing.compact,
+                        children: actions,
+                      ),
+                  ],
                 ),
-                if (subtitle != null) ...[
-                  const SizedBox(height: AppSpacing.micro),
-                  Text(subtitle!, style: AppText.secondary),
-                ],
                 const SizedBox(height: AppSpacing.section),
                 ...children,
               ],

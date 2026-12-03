@@ -2,7 +2,7 @@
 
 Scenario, Obstacle, Action, Result, Troubleshooting. This is how AshuOS was planned and built, the decisions behind it, and what went wrong along the way. The detailed reasoning for each decision is in the [ADRs](adr/).
 
-**Status:** in progress. Phases A and B are built: the app opens with five sections of sample content. Phase C, real goals and tasks, is next.
+**Status:** in progress. Phases A and B are built, and phase C has started: goals, milestones and tasks are real and saved on the device. One history of what was done is next.
 
 ---
 
@@ -21,7 +21,8 @@ Two constraints shape it:
 
 1. **Thirteen sections don't fit a phone.** The first plan had too many places to look.
 2. **The first palette had text that was too faint.** Two colours missed the contrast small text needs.
-3. **The new roadmap needs real records before it saves any.** The activity grid and recaps come long before saved data. The options are in the [backlog](../BACKLOG.md).
+3. **The new roadmap needed real records before it saved any.** The activity grid and recaps came long before saved data. Settled by saving from phase C.
+4. **Real records can be lost.** The package first on the list isn't meant for important data, and the one chosen deletes a damaged file by default.
 
 ## A: Actions
 
@@ -51,10 +52,16 @@ Two constraints shape it:
 - Marked every section as sample, so it's never mistaken for real progress. Nothing personal is in it.
 - Made the parts that can work already work: ticking tasks and habits, opening a goal, searching memories. Changes last until the app closes.
 
+### 6. Made goals and tasks real
+
+- Decided how the pieces link: a task belongs to one goal at most, and only finished milestones move a goal ([ADR-004](adr/004-how-goals-and-tasks-link.md)).
+- Saved everything on the device with a small database, set up so that a damaged file is never replaced by an empty one ([ADR-005](adr/005-save-on-the-device.md)).
+- Took the sample content out of Home and Goals, so it can't mix with real records. The focus and schedule return with the planner in phase D, and memories return to Home in phase H.
+
 ## R: Results
 
-- The app runs in the browser, and the macOS and iOS simulator versions build.
-- 108 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, and its loading, empty, error and normal states. Five deliberate breaks were each caught.
+- Goals and tasks are still there after a page reload in the browser. On macOS the saving code kept its records through three abrupt stops. The iOS simulator version builds.
+- 157 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, and damaged files. Twelve deliberate breaks in the new code were each caught.
 - Not checked yet: running on an iPhone or its simulator, Android, and Windows.
 
 ## T: Troubleshooting
@@ -62,4 +69,5 @@ Two constraints shape it:
 - **The sidebar floated in the middle of the window.** It was only as tall as its contents. Fixed by stretching it. Lesson: look at the running app, because every test was passing.
 - **Small text was spaced too widely.** Text styles without a letter spacing inherited one. Fixed by setting it on every style.
 - **The outline of text fields was too faint.** A contrast test caught it before anyone saw it.
+- **A form left the navigation uncovered.** You could switch section with a half-filled form open. Found by looking at a picture of the form; a test now checks it.
 - **The iOS Simulator can't run here yet.** Xcode has the iOS tools but no simulator runtime. The app still builds for it.
