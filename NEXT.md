@@ -1,14 +1,16 @@
 # Next: one task
 
-**Phase C, step 1: decide how goals and tasks link, and how they're saved**
+**Phase C, step 2: one history of what was done**
 
-The five sections show sample content. Before real goals and tasks, two things have to be settled, because everything after depends on them.
+Goals, milestones and tasks are real and saved. The activity grid, stats and recaps will all read one history of events, so it has to start before there is much to look back on.
 
-1. Decide how vision, goals, milestones, projects, systems and tasks link. For example: can one task serve two goals? Record it as ADR-004.
-2. Decide whether to save on the device now. The activity grid and recaps need real records, and the roadmap only adds saving at the end.
-3. Then create, edit and complete goals and tasks, replacing the sample content.
+1. Decide what counts as an event, and how a mistake is undone without rewriting the past. Record it as ADR-006.
+2. Save an event when a task, milestone or goal is finished or opened again. Never two for the same action.
+3. Make the first events from what is already finished, using the times saved with each record.
 
-Done when: both decisions are recorded, and a goal and a task can be created and are still there after restarting the app.
+Done when: finishing a task and undoing it leaves the history right, and everything finished before this step is in it once.
+
+After that in phase C: projects and systems, vision items, postponing tasks.
 
 ## End of every phase
 - Update README.md, docs/architecture.md (solid = built, dashed = planned) and docs/project-story.md.

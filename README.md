@@ -22,8 +22,8 @@ Planned. Everything follows one chain:
 | Phase | | |
 |---|---|---|
 | A Design foundation | ✅ | The app, Inter, colours, reusable parts, and five sections with navigation for phone, tablet and computer |
-| B Application shell | ✅ | Sample content in all five sections, clearly marked. Nothing is saved yet |
-| C Goals and tasks | ⏳ | Next: how goals and tasks link, then saving them on the device |
+| B Application shell | ✅ | All five sections. Habits, Memories and Profile still show sample content, clearly marked |
+| C Goals and tasks | ⏳ | Built: goals, milestones and tasks, saved on the device. Next: one history of what was done. Still to come: projects, systems, vision items |
 | D Daily planner | | Suggested priorities and a plan I approve |
 | E Character stats | | Eight areas of development |
 | F Contribution grid | | A year of real activity |
@@ -44,10 +44,11 @@ flowchart LR
     Shell --> Home & Goals & Habits & Memories & Profile
     Profile --> Gallery["Design system"]
     Home & Goals & Habits & Memories & Profile --> Repos["Repositories"]
-    Repos --> Sample["Sample content"]
-    Repos -.-> Saved["Saved on the device"]
+    Repos --> Saved[("Saved on the device<br/>goals and tasks")]
+    Repos --> Sample["Sample content<br/>habits, memories, stats"]
+    Repos -.-> Supabase[("Supabase, phase K")]
 
-    class Saved planned
+    class Supabase planned
     classDef planned stroke-dasharray: 5 5
 ```
 
@@ -58,16 +59,18 @@ flowchart LR
 | [001](docs/adr/001-bundle-inter.md) | Ship Inter inside the app | It looks right on the first launch, with or without internet |
 | [002](docs/adr/002-readable-colours.md) | Every text colour is readable on every surface | Two colours in the first palette were too faint for small text |
 | [003](docs/adr/003-five-sections-three-layouts.md) | Five sections, three layouts | Thirteen sections don't fit a phone |
+| [004](docs/adr/004-how-goals-and-tasks-link.md) | A task belongs to one goal at most | Nothing is counted twice |
+| [005](docs/adr/005-save-on-the-device.md) | Save on the device with sembast | Works on all five platforms, and never throws saved records away |
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `lib/core/` | Design tokens and theme, reusable parts, router, navigation shell |
-| `lib/features/` | One folder per section, each with its rules (`domain`), content (`data`) and screens (`presentation`) |
+| `lib/core/` | Design tokens and theme, reusable parts, saving, router, navigation shell |
+| `lib/features/` | One folder per section, and one for tasks, each with its rules (`domain`), content (`data`) and screens (`presentation`) |
 | `lib/shared/` | Things several sections use: life areas, dates, small widgets |
 | `assets/fonts/` | Inter and its licence |
-| `test/` | Tests for colours, text, parts, navigation, layout, rules and screens |
+| `test/` | Tests for colours, text, parts, saving, navigation, layout, rules and screens |
 | `ios/`, `macos/`, `android/`, `windows/`, `web/` | The platform projects |
 | `docs/` | [Project story](docs/project-story.md), [decisions](docs/adr/), [diagrams](docs/architecture.md) |
 | `LOG.md`, `NEXT.md`, `BACKLOG.md` | Build log, the next task, everything waiting |
@@ -78,10 +81,12 @@ You need Flutter 3.50 (Dart 3.14).
 
 ```sh
 flutter pub get
-flutter run -d chrome    # in the browser
 flutter run -d macos     # as a Mac app
+flutter run -d chrome --web-port 8787    # in the browser
 flutter build ios --simulator
 ```
+
+A browser keeps what you save separately for each address, so use the same port every time. To keep real records, use the Mac app: the Chrome window that Flutter opens is for testing.
 
 Running on the iOS Simulator also needs an iOS runtime, installed from Xcode, Settings, Components.
 
