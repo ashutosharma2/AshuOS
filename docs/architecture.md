@@ -3,43 +3,63 @@
 ## Summary (SOART)
 
 - **Scenario:** AshuOS turns a personal vision into goals, systems and daily actions, and tracks the progress they create, in one Flutter app for mobile, desktop and web.
-- **Obstacle:** nothing is built yet, and the relationships between the pieces of the chain are still being designed.
+- **Obstacle:** the navigation and design are built, but no data is stored yet, and how goals, tasks and progress link is still open.
 - **Action:** one diagram per view of the system, drawn from the code as it is. Solid lines and boxes are built; dashed ones are planned.
-- **Result:** so far, the chain from the spec and the planned data flow. Both are planned.
+- **Result:** the app's parts, the planned chain and the planned data flow.
 - **Troubleshooting:** the diagrams are only useful while they're accurate, so they're updated at the end of every phase, alongside the README.
 
 **Contents**
 
-1. [The life-design chain](#1-the-life-design-chain)
-2. [Planned data flow](#2-planned-data-flow)
+1. [App structure](#1-app-structure)
+2. [The chain](#2-the-chain)
+3. [Planned data flow](#3-planned-data-flow)
 
 ---
 
-## 1. The life-design chain
+## 1. App structure
 
-The order of the chain comes from the spec. Still open: whether each link is one-to-many or many-to-many, and what changes up the chain when a daily action is completed. It gets its own ADR once decided.
+Every widget takes its colours, text styles, spacing and timings from the tokens. The shell picks its layout from the window's width.
+
+```mermaid
+flowchart TB
+    Main["main.dart"] --> App["app.dart"]
+    App --> Router["Router (GoRouter)"]
+    App --> Theme["Theme"]
+    Tokens["Design tokens<br/>colours, text, spacing, breakpoints"] --> Theme
+    Tokens --> Parts["Reusable parts"]
+    Router --> Shell["Navigation shell"]
+    Shell --> Screens["Home, Goals, Habits,<br/>Memories, Profile, Design system"]
+    Parts --> Screens
+    Clock["Clock (Riverpod)"] --> Screens
+```
+
+## 2. The chain
+
+The order comes from the product spec. How the pieces link is decided at the start of phase C.
 
 ```mermaid
 flowchart LR
-    Vision --> Goals --> Milestones --> Systems --> Habits --> Actions["Daily actions"] --> Progress --> Review["Weekly review"]
-    Review -. "adjust" .-> Systems
+    Vision -.-> Goals -.-> Milestones -.-> Work["Projects and systems"] -.-> Tasks -.-> Progress -.-> Reflection
+    Reflection -. "adjust" .-> Goals
     Image["Vision Board image"] -. "inspiration only,<br/>never progress" .-> Vision
 
-    class Vision,Goals,Milestones,Systems,Habits,Actions,Progress,Review,Image planned
+    class Vision,Goals,Milestones,Work,Tasks,Progress,Reflection,Image planned
     classDef planned stroke-dasharray: 5 5
 ```
 
-## 2. Planned data flow
+## 3. Planned data flow
 
-Phases A–E read mock repositories filled with realistic sample data; Supabase replaces them in the Backend phase. Where the business logic (progress maths, routine suggestions) sits in this flow is still open.
+Every meaningful action becomes one event. The activity grid, stats and recaps all read the same events, so nothing is counted twice.
 
 ```mermaid
 flowchart LR
-    Screens["Screens<br/>(widgets)"] -.-> Providers["Riverpod providers"]
-    Providers -.-> Repos["Repositories"]
-    Repos -. "phases A–E" .-> Mock["Mock sample data"]
-    Repos -. "Backend phase" .-> Supabase[("Supabase Postgres<br/>with row-level security")]
+    Screens -.-> Logic["App logic (Riverpod)"] -.-> Repos["Repositories"]
+    Repos -.-> Sample["Sample data"]
+    Repos -.-> Device["Saved on the device"]
+    Repos -.-> Supabase[("Supabase, phase K")]
+    Logic -. "records" .-> Events["Event history"]
+    Events -.-> Grid["Activity grid"] & Stats["Character stats"] & Recaps
 
-    class Screens,Providers,Repos,Mock,Supabase planned
+    class Screens,Logic,Repos,Sample,Device,Supabase,Events,Grid,Stats,Recaps planned
     classDef planned stroke-dasharray: 5 5
 ```
