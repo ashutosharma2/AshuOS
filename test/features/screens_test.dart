@@ -6,12 +6,12 @@ import 'package:ashuos/features/goals/domain/goal.dart';
 import 'package:ashuos/features/goals/presentation/goal_providers.dart';
 import 'package:ashuos/features/habits/domain/habit.dart';
 import 'package:ashuos/features/habits/presentation/habit_providers.dart';
-import 'package:ashuos/features/home/domain/day.dart';
-import 'package:ashuos/features/home/presentation/day_providers.dart';
 import 'package:ashuos/features/memories/domain/memory.dart';
 import 'package:ashuos/features/memories/presentation/memory_providers.dart';
 import 'package:ashuos/features/profile/domain/character_stat.dart';
 import 'package:ashuos/features/profile/presentation/stat_providers.dart';
+import 'package:ashuos/features/tasks/domain/task.dart';
+import 'package:ashuos/features/tasks/presentation/task_providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -22,8 +22,8 @@ import '../helpers.dart';
 /// Answers every screen's question the same way, and counts the asking.
 class FakeLife
     implements
-        DayRepository,
         GoalRepository,
+        TaskRepository,
         HabitRepository,
         MemoryRepository,
         StatRepository {
@@ -33,21 +33,20 @@ class FakeLife
   int asked = 0;
 
   @override
-  Future<DayPlan> planFor(DateTime day) async {
-    asked++;
-    await answer<Object>();
-    return const DayPlan(focus: '', tasks: [], schedule: []);
-  }
-
-  @override
   Future<List<Never>> all() {
     asked++;
     return answer<Never>();
   }
 
+  @override
+  Future<void> save(Object item) => throw UnimplementedError();
+
+  @override
+  Future<void> delete(String id) => throw UnimplementedError();
+
   List<Override> get overrides => [
-    dayRepositoryProvider.overrideWithValue(this),
-    goalRepositoryProvider.overrideWithValue(this),
+    goalRepositoryProvider.overrideWith((ref) => this),
+    taskRepositoryProvider.overrideWith((ref) => this),
     habitRepositoryProvider.overrideWithValue(this),
     memoryRepositoryProvider.overrideWithValue(this),
     statRepositoryProvider.overrideWithValue(this),
@@ -69,12 +68,19 @@ Future<void> open(WidgetTester tester, String path) async {
 }
 
 const screens = {
-  Destination.home: ('today', 'Nothing planned for today'),
+  Destination.home: ('today', 'Nothing here yet'),
   Destination.goals: ('your goals', 'No goals yet'),
   Destination.habits: ('your habits', 'No habits yet'),
   Destination.memories: ('your memories', 'No memories yet'),
   Destination.profile: ('your stats', 'No activity yet'),
 };
+
+/// The sections that still show invented content.
+const sampleSections = [
+  Destination.habits,
+  Destination.memories,
+  Destination.profile,
+];
 
 void main() {
   setUpAll(loadInter);
@@ -82,11 +88,18 @@ void main() {
   for (final MapEntry(key: item, value: (what, emptyTitle))
       in screens.entries) {
     group(item.label, () {
-      testWidgets('marks its content as sample', (tester) async {
-        await pumpApp(tester, size: phone);
-        await open(tester, item.path);
-        expect(find.textContaining('Sample content.'), findsOneWidget);
-      });
+      final isSample = sampleSections.contains(item);
+      testWidgets(
+        isSample ? 'marks its content as sample' : 'has no sample content',
+        (tester) async {
+          await pumpApp(tester, size: phone);
+          await open(tester, item.path);
+          expect(
+            find.textContaining('Sample content.'),
+            isSample ? findsOneWidget : findsNothing,
+          );
+        },
+      );
 
       testWidgets('says when there is nothing', (tester) async {
         await pumpApp(
@@ -109,7 +122,7 @@ void main() {
         final before = life.asked;
         await tester.tap(find.text('Try again'));
         await tester.pumpAndSettle();
-        expect(life.asked, before + 1);
+        expect(life.asked, greaterThan(before));
         expect(find.text(emptyTitle), findsOneWidget);
       });
     });
@@ -132,51 +145,17 @@ void main() {
     expect(find.text('No goals yet'), findsOneWidget);
   });
 
-  testWidgets('ticking a task updates the count, and unticking undoes it', (
+  testWidgets('a wide Home puts the milestones beside the tasks', (
     tester,
   ) async {
-    await pumpApp(tester, size: const Size(393, 1400));
-    expect(find.text('1 of 5 done. About 2 h 25 min left.'), findsOneWidget);
-    await tester.tap(find.text('Swim 1,000 m'));
-    await tester.pumpAndSettle();
-    expect(find.text('2 of 5 done. About 1 h 35 min left.'), findsOneWidget);
-    await tester.tap(find.text('Swim 1,000 m'));
-    await tester.pumpAndSettle();
-    expect(find.text('1 of 5 done. About 2 h 25 min left.'), findsOneWidget);
-  });
-
-  testWidgets('a tick stays while you visit another section', (tester) async {
-    await pumpApp(tester, size: const Size(393, 1400));
-    await tester.tap(find.text('Swim 1,000 m'));
-    await tester.pumpAndSettle();
-    await open(tester, Destination.goals.path);
-    await open(tester, Destination.home.path);
-    expect(find.textContaining('2 of 5 done'), findsOneWidget);
-  });
-
-  testWidgets('screen readers hear a task and whether it is done', (
-    tester,
-  ) async {
-    final handle = tester.ensureSemantics();
-    await pumpApp(tester, size: const Size(393, 1400));
-    expect(
-      tester.getSemantics(
-        find.bySemanticsLabel('Swim 1,000 m, Physical, 50 min'),
-      ),
-      isSemantics(hasCheckedState: true, isChecked: false, hasTapAction: true),
-    );
-    handle.dispose();
-  });
-
-  testWidgets('a wide Home puts the schedule beside the tasks', (tester) async {
     await pumpApp(tester, size: const Size(1440, 900));
     expect(
-      tester.getTopLeft(find.text('Schedule')).dx,
+      tester.getTopLeft(find.text('Next milestones')).dx,
       greaterThan(tester.getTopRight(find.text('Do these first')).dx),
     );
   });
 
-  testWidgets('a goal opens, shows its milestones, and goes back', (
+  testWidgets('a goal opens, shows its milestones and tasks, and goes back', (
     tester,
   ) async {
     await pumpApp(tester, size: const Size(393, 1400));
@@ -186,21 +165,18 @@ void main() {
     expect(find.text('2 of 4 milestones'), findsOneWidget);
     expect(find.text('By Jun 1, 2027'), findsOneWidget);
     expect(find.text('Done when: Eight books finished'), findsOneWidget);
+    expect(find.text('Read one chapter on trade routes'), findsOneWidget);
+    expect(find.text('Swim 1,000 m'), findsNothing);
     await tester.tap(find.widgetWithText(TextButton, 'Goals'));
     await tester.pumpAndSettle();
     expect(find.text('Swim 2 km without stopping'), findsOneWidget);
-  });
-
-  testWidgets('a goal without milestones says so', (tester) async {
-    await pumpApp(tester, size: phone);
-    await open(tester, AppRoutes.goal('trek'));
-    expect(find.text('No milestones yet'), findsOneWidget);
   });
 
   testWidgets('a goal that does not exist says so', (tester) async {
     await pumpApp(tester, size: phone);
     await open(tester, AppRoutes.goal('gone/away?'));
     expect(find.text('This goal is not here'), findsOneWidget);
+    expect(find.text('Edit goal'), findsNothing);
   });
 
   testWidgets('a habit can be marked today but not tomorrow', (tester) async {

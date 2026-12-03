@@ -1,0 +1,143 @@
+import 'package:ashuos/features/goals/domain/goal.dart';
+import 'package:ashuos/features/tasks/domain/task.dart';
+import 'package:ashuos/shared/models/life_area.dart';
+
+/// A Thursday evening. Every test that starts the app starts it now.
+final testNow = DateTime(2026, 12, 3, 18, 30);
+final testToday = DateTime(2026, 12, 3);
+
+/// Invented goals for tests.
+final testGoals = [
+  Goal(
+    id: 'read',
+    title: 'Read 12 geopolitics books',
+    why: 'Become a knowledgeable and articulate person',
+    area: LifeArea.intellect,
+    createdAt: DateTime(2026, 11, 1, 9),
+    targetDate: DateTime(2027, 6),
+    milestones: [
+      Milestone(
+        id: 'choose',
+        title: 'Choose the twelve books',
+        doneWhen: 'All twelve titles are written down',
+        completedAt: DateTime(2026, 11, 2, 10),
+      ),
+      Milestone(
+        id: 'first',
+        title: 'Read the first four',
+        doneWhen: 'Four books finished, one page of notes each',
+        completedAt: DateTime(2026, 11, 20, 10),
+      ),
+      const Milestone(
+        id: 'next',
+        title: 'Read the next four',
+        doneWhen: 'Eight books finished',
+      ),
+      const Milestone(id: 'last', title: 'Read the last four'),
+    ],
+  ),
+  Goal(
+    id: 'swim',
+    title: 'Swim 2 km without stopping',
+    why: 'Become strong and athletic',
+    area: LifeArea.physical,
+    createdAt: DateTime(2026, 11, 2, 9),
+    milestones: [
+      Milestone(
+        id: 'one',
+        title: 'Swim 1 km',
+        completedAt: DateTime(2026, 11, 25, 8),
+      ),
+      const Milestone(id: 'two', title: 'Swim 2 km'),
+    ],
+  ),
+  Goal(
+    id: 'trek',
+    title: 'Walk a three-day trek',
+    area: LifeArea.exploration,
+    createdAt: DateTime(2026, 11, 3, 9),
+  ),
+];
+
+Task testTask(
+  String id, {
+  String? title,
+  LifeArea? area,
+  String? goalId,
+  String? milestoneId,
+  DateTime? day,
+  int? minutes,
+  bool isPriority = false,
+  DateTime? completedAt,
+  int createdMinute = 0,
+}) => Task(
+  id: id,
+  title: title ?? 'Task $id',
+  area: area,
+  goalId: goalId,
+  milestoneId: milestoneId,
+  day: day,
+  minutes: minutes,
+  isPriority: isPriority,
+  completedAt: completedAt,
+  createdAt: DateTime(2026, 12, 1, 9, createdMinute),
+);
+
+/// Invented tasks for tests.
+final testTasks = [
+  testTask(
+    'draft',
+    title: 'Write the essay introduction',
+    area: LifeArea.expression,
+    day: testToday,
+    minutes: 45,
+    isPriority: true,
+  ),
+  testTask(
+    'swim',
+    title: 'Swim 1,000 m',
+    area: LifeArea.physical,
+    goalId: 'swim',
+    milestoneId: 'two',
+    day: testToday,
+    minutes: 50,
+    isPriority: true,
+    createdMinute: 1,
+  ),
+  testTask(
+    'chapter',
+    title: 'Read one chapter on trade routes',
+    area: LifeArea.intellect,
+    goalId: 'read',
+    milestoneId: 'next',
+    day: testToday,
+    minutes: 30,
+    completedAt: DateTime(2026, 12, 3, 8),
+    createdMinute: 2,
+  ),
+  testTask(
+    'budget',
+    title: 'Check last week’s spending',
+    area: LifeArea.financial,
+    day: DateTime(2026, 12),
+    minutes: 10,
+    createdMinute: 3,
+  ),
+  testTask('call', title: 'Call the library', createdMinute: 4),
+  testTask(
+    'boots',
+    title: 'Try on walking boots',
+    area: LifeArea.exploration,
+    goalId: 'trek',
+    day: DateTime(2026, 12, 12),
+    createdMinute: 5,
+  ),
+  testTask(
+    'notes',
+    title: 'Write up last month’s notes',
+    area: LifeArea.intellect,
+    goalId: 'read',
+    completedAt: DateTime(2026, 11, 28, 20),
+    createdMinute: 6,
+  ),
+];

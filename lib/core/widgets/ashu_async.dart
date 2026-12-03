@@ -32,7 +32,7 @@ class AshuAsync<T> extends StatelessWidget {
     AsyncValue(:final value?) => builder(value),
     AsyncValue(hasError: true, isLoading: false) => AshuErrorState(
       title: 'Could not load $what',
-      message: 'Nothing was lost. Try again in a moment.',
+      message: 'Nothing you saved was changed. Try again in a moment.',
       onRetry: onRetry,
     ),
     _ => AshuLoadingState(label: 'Loading $what'),

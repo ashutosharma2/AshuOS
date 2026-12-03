@@ -14,6 +14,8 @@ class AshuTextField extends StatelessWidget {
     this.enabled = true,
     this.maxLines = 1,
     this.onChanged,
+    this.onSubmitted,
+    this.autofocus = false,
     super.key,
   });
 
@@ -27,6 +29,10 @@ class AshuTextField extends StatelessWidget {
   final bool enabled;
   final int maxLines;
   final ValueChanged<String>? onChanged;
+
+  /// Called when the person presses Enter or Done.
+  final ValueChanged<String>? onSubmitted;
+  final bool autofocus;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +49,9 @@ class AshuTextField extends StatelessWidget {
             enabled: enabled,
             maxLines: maxLines,
             onChanged: onChanged,
+            onSubmitted: onSubmitted,
+            autofocus: autofocus,
+            textCapitalization: TextCapitalization.sentences,
             style: AppText.body,
             decoration: InputDecoration(
               hintText: hint,

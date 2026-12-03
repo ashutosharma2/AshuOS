@@ -9,6 +9,7 @@ import '../../features/habits/presentation/habits_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/memories/presentation/memories_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
+import '../../features/tasks/presentation/tasks_screen.dart';
 import '../shell/ashu_shell.dart';
 import '../widgets/ashu_page.dart';
 import '../widgets/ashu_states.dart';
@@ -16,6 +17,7 @@ import 'destinations.dart';
 
 /// Addresses that are not one of the five main sections.
 abstract final class AppRoutes {
+  static final tasks = '${Destination.home.path}/tasks';
   static final designGallery = '${Destination.profile.path}/design';
 
   static String goal(String id) =>
@@ -40,6 +42,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                     child: _screenFor(item),
                   ),
                   routes: [
+                    if (item == Destination.home)
+                      GoRoute(
+                        path: 'tasks',
+                        builder: (_, _) => const Scaffold(body: TasksScreen()),
+                      ),
                     if (item == Destination.goals)
                       GoRoute(
                         path: ':id',

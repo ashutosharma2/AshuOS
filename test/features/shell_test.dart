@@ -97,6 +97,7 @@ void main() {
           AppRoutes.designGallery,
           AppRoutes.goal('read'),
           AppRoutes.goal('trek'),
+          AppRoutes.tasks,
           '/nowhere',
         ]) {
           routerOf(tester).go(path);
