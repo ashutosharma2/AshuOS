@@ -1,15 +1,14 @@
 # Next: one task
 
-**Phase B: fill the five sections with sample content**
+**Phase C, step 1: decide how goals and tasks link, and how they're saved**
 
-The app opens and all five sections work, but each one is empty. Give them realistic content so the design can be judged before real data arrives.
+The five sections show sample content. Before real goals and tasks, two things have to be settled, because everything after depends on them.
 
-1. Invented sample data behind a repository interface, so saved data can replace it later. Nothing personal: this repository is public.
-2. Home first: today's focus, two or three priorities, a short task list, and recent memories.
-3. Then Goals, Habits, Memories and Profile.
-4. Mark sample content as sample in the app.
+1. Decide how vision, goals, milestones, projects, systems and tasks link. For example: can one task serve two goals? Record it as ADR-004.
+2. Decide whether to save on the device now. The activity grid and recaps need real records, and the roadmap only adds saving at the end.
+3. Then create, edit and complete goals and tasks, replacing the sample content.
 
-Done when: all five sections show sample content on a phone, a tablet and a computer, with loading, empty and error states tested.
+Done when: both decisions are recorded, and a goal and a task can be created and are still there after restarting the app.
 
 ## End of every phase
 - Update README.md, docs/architecture.md (solid = built, dashed = planned) and docs/project-story.md.

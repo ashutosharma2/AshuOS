@@ -1,6 +1,6 @@
 # ADR-003: Five sections, three layouts
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-03
 
 ## Scenario

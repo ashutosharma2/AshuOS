@@ -22,9 +22,10 @@ Work in order. A phase starts when the one before it works and is tested.
 - [ ] App icon (still Flutter's default)
 
 ## B Application shell
-- [ ] Home, Goals, Habits, Memories and Profile with invented sample data, clearly marked as sample
-- [ ] Right-hand panel on wide screens, where it helps
+- [x] Home, Goals, Habits, Memories and Profile with invented sample data, clearly marked as sample
+- [x] Right-hand panel on wide screens, where it helps (Home)
 - [ ] Keyboard shortcuts for moving between sections
+- [ ] Dates in the reader's own format (they use the American order for now)
 
 ## C Goals and tasks
 - [ ] Decide how vision, goals, milestones, projects, systems and tasks link (its own ADR)

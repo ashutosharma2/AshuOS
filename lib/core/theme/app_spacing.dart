@@ -28,6 +28,7 @@ abstract final class AppSizes {
   static const double touchTarget = 44;
   static const double sidebar = 240;
   static const double rail = 76;
+  static const double sidePanel = 300;
   static const double bottomBar = 60;
   static const double maxContent = 1080;
   static const double maxReading = 560;

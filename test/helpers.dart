@@ -5,6 +5,7 @@ import 'package:ashuos/core/theme/app_theme.dart';
 import 'package:ashuos/core/utils/clock.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,6 +23,7 @@ Future<void> pumpApp(
   required Size size,
   double textScale = 1,
   DateTime? now,
+  List<Override> overrides = const [],
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -31,7 +33,9 @@ Future<void> pumpApp(
 
   await tester.pumpWidget(
     ProviderScope(
+      retry: (_, _) => null,
       overrides: [
+        ...overrides,
         clockProvider.overrideWithValue(
           () => now ?? DateTime(2026, 12, 3, 18, 30),
         ),
@@ -40,6 +44,24 @@ Future<void> pumpApp(
     ),
   );
   await tester.pumpAndSettle();
+}
+
+/// Starts the whole app and draws one frame, for content that never arrives.
+Future<void> pumpAppOnce(
+  WidgetTester tester, {
+  required List<Override> overrides,
+}) async {
+  await tester.pumpWidget(
+    ProviderScope(
+      retry: (_, _) => null,
+      overrides: [
+        ...overrides,
+        clockProvider.overrideWithValue(() => DateTime(2026, 12, 3, 18, 30)),
+      ],
+      child: const AshuApp(),
+    ),
+  );
+  await tester.pump(const Duration(milliseconds: 100));
 }
 
 /// Shows one widget in the app's theme.

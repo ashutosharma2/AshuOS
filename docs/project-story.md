@@ -2,7 +2,7 @@
 
 Scenario, Obstacle, Action, Result, Troubleshooting. This is how AshuOS was planned and built, the decisions behind it, and what went wrong along the way. The detailed reasoning for each decision is in the [ADRs](adr/).
 
-**Status:** in progress. Phase A, the design foundation, is built: the app opens with five empty sections. Phase B, sample content, is next.
+**Status:** in progress. Phases A and B are built: the app opens with five sections of sample content. Phase C, real goals and tasks, is next.
 
 ---
 
@@ -45,10 +45,16 @@ Two constraints shape it:
 - Shipped Inter inside the app ([ADR-001](adr/001-bundle-inter.md)), made every text colour readable ([ADR-002](adr/002-readable-colours.md)), and built navigation for phone, tablet and computer ([ADR-003](adr/003-five-sections-three-layouts.md)).
 - Put every colour, text style and part on one screen, to check them by eye.
 
+### 5. Filled the five sections with sample content
+
+- Put invented content behind a repository for each section, so saved data can replace it without touching the screens.
+- Marked every section as sample, so it's never mistaken for real progress. Nothing personal is in it.
+- Made the parts that can work already work: ticking tasks and habits, opening a goal, searching memories. Changes last until the app closes.
+
 ## R: Results
 
 - The app runs in the browser, and the macOS and iOS simulator versions build.
-- 57 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, and layout at four sizes with normal and double-size text.
+- 108 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, and its loading, empty, error and normal states. Five deliberate breaks were each caught.
 - Not checked yet: running on an iPhone or its simulator, Android, and Windows.
 
 ## T: Troubleshooting

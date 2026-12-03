@@ -95,6 +95,8 @@ void main() {
         for (final path in [
           for (final item in Destination.values) item.path,
           AppRoutes.designGallery,
+          AppRoutes.goal('read'),
+          AppRoutes.goal('trek'),
           '/nowhere',
         ]) {
           routerOf(tester).go(path);
@@ -160,12 +162,5 @@ void main() {
     await tester.tap(find.text('Go to Home'));
     await tester.pumpAndSettle();
     expect(find.text('Good evening'), findsOneWidget);
-  });
-
-  testWidgets('Home leads to goals', (tester) async {
-    await pumpApp(tester, size: sizes['phone']!);
-    await tester.tap(find.text('Go to goals'));
-    await tester.pumpAndSettle();
-    expect(find.text('No goals yet'), findsOneWidget);
   });
 }
