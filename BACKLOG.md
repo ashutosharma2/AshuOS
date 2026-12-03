@@ -39,7 +39,6 @@ Work in order. A phase starts when the one before it works and is tested.
 
 ## E Character stats
 - [ ] Eight stats with sub-skills and history; priority kept separate from development
-- [ ] A character whose look changes with recorded progress. Decide first: what he looks like, which records change what, and whether he is drawn in Rive or in Flutter. He changes only from real records, and never gets worse for a missed day
 
 ## F Contribution grid
 - [ ] A year of activity, with filters and a detail for each day; a small version on Home
@@ -60,6 +59,7 @@ Work in order. A phase starts when the one before it works and is tested.
 - [ ] Supabase sign-in, saved data, syncing, export and deletion, platform polish
 
 ## Later
+- [ ] A 3D character whose build changes with recorded progress (parked). He changes only from real records, and never gets worse for a missed day
 - [ ] Academics, finance, career and hobby trackers from the earlier plan
 - [ ] Year in review
 - [ ] Checks on every pull request
