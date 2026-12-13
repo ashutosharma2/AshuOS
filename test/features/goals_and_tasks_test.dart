@@ -1,4 +1,3 @@
-import 'package:ashuos/app.dart';
 import 'package:ashuos/core/router/app_router.dart';
 import 'package:ashuos/core/router/destinations.dart';
 import 'package:ashuos/core/theme/app_spacing.dart';
@@ -9,7 +8,6 @@ import 'package:ashuos/features/tasks/domain/task.dart';
 import 'package:ashuos/features/tasks/presentation/task_providers.dart';
 import 'package:ashuos/shared/models/life_area.dart';
 import 'package:ashuos/shared/widgets/check_mark.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sembast/sembast.dart' show Database;
@@ -17,26 +15,12 @@ import 'package:sembast/sembast.dart' show Database;
 import '../fixtures.dart';
 import '../helpers.dart';
 
-const tall = Size(393, 1800);
-
 Finder field(String label) => find.descendant(
   of: find.byWidgetPredicate(
     (widget) => widget is Semantics && widget.properties.label == label,
   ),
   matching: find.byType(TextField),
 );
-
-Finder tick(String title) => find.byWidgetPredicate(
-  (widget) =>
-      widget is Semantics &&
-      widget.properties.checked != null &&
-      widget.properties.label == title,
-);
-
-Future<void> tap(WidgetTester tester, Finder finder) async {
-  await tester.tap(finder);
-  await tester.pumpAndSettle();
-}
 
 Future<void> choose(WidgetTester tester, String label, String option) async {
   await tap(
@@ -51,19 +35,6 @@ Future<void> choose(WidgetTester tester, String label, String option) async {
     ),
   );
   await tap(tester, find.text(option).last);
-}
-
-Future<void> go(WidgetTester tester, String path) async {
-  ProviderScope.containerOf(tester.element(find.byType(AshuApp)))
-      .read(routerProvider)
-      .go(path);
-  await tester.pumpAndSettle();
-}
-
-/// Closes the app and starts it again on the same saved data.
-Future<void> restart(WidgetTester tester, Database database) async {
-  await tester.pumpWidget(const SizedBox());
-  await pumpApp(tester, size: tall, database: database);
 }
 
 Future<List<Task>> savedTasks(Database database) =>

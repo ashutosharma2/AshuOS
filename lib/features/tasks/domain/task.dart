@@ -59,5 +59,6 @@ abstract interface class TaskRepository {
   /// Adds the task, or replaces the one with the same id.
   Future<void> save(Task task);
 
+  /// Removes the task. If it was finished, the history keeps that.
   Future<void> delete(String id);
 }

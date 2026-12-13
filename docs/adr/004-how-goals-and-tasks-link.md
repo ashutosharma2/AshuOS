@@ -1,6 +1,6 @@
 # ADR-004: How goals, milestones and tasks link
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-03
 
 ## Scenario

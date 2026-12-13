@@ -28,7 +28,7 @@ flowchart TB
     Tokens["Design tokens<br/>colours, text, spacing, breakpoints"] --> Theme
     Tokens --> Parts["Reusable parts"]
     Router --> Shell["Navigation shell"]
-    Shell --> Screens["Home, Goals, Habits,<br/>Memories, Profile, Design system"]
+    Shell --> Screens["Home, All tasks, Goals, Habits, Memories,<br/>Profile, History, Design system"]
     Parts --> Screens
     Clock["Clock (Riverpod)"] --> Screens
 ```
@@ -58,17 +58,18 @@ Each screen asks a repository for its content. Goals and tasks are saved on the 
 
 Changes run one at a time, and a screen updates only after the change is saved.
 
-Planned: every meaningful action becomes one event. The activity grid, stats and recaps all read the same events, so nothing is counted twice.
+Finishing a task, milestone or goal saves one entry in the history, in the same step as the change ([ADR-006](adr/006-one-entry-per-finished-thing.md)). The activity grid, stats and recaps will all read that one list, so nothing is counted twice.
 
 ```mermaid
 flowchart LR
     Screens --> Logic["App logic (Riverpod)"] --> Repos["Repositories"]
-    Repos -- "goals, tasks" --> Device[("Saved on the device<br/>(sembast)")]
+    Repos -- "goals, tasks, history" --> Device[("Saved on the device<br/>(sembast)")]
     Repos -- "habits, memories, stats" --> Sample["Sample content"]
     Repos -.-> Supabase[("Supabase, phase K")]
-    Logic -. "records" .-> Events["Event history"]
-    Events -.-> Grid["Activity grid"] & Stats["Character stats"] & Recaps
+    Device -- "finished things" --> History
+    History --> Screen["History screen"]
+    History -.-> Grid["Activity grid"] & Stats["Character stats"] & Recaps
 
-    class Supabase,Events,Grid,Stats,Recaps planned
+    class Supabase,Grid,Stats,Recaps planned
     classDef planned stroke-dasharray: 5 5
 ```

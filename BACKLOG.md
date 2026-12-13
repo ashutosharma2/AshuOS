@@ -32,8 +32,10 @@ Work in order. A phase starts when the one before it works and is tested.
 - [x] Save on the device (ADR-005)
 - [x] Goals and milestones: create, edit, finish, delete
 - [x] Tasks: create, edit, complete, delete, filter by area and by done
-- [ ] One history of events that the grid, stats and recaps all read, with no double counting and a way to correct mistakes
-- [ ] Vision items, projects and systems
+- [x] One history that the grid, stats and recaps will all read, with no double counting and a way to correct mistakes (ADR-006)
+- [ ] Correct the day something was finished, such as ticking yesterday's task this morning
+- [ ] Projects and systems. Decide how a system differs from a habit
+- [ ] Vision items
 - [ ] Goals: importance. Milestones: target dates and their own order
 - [ ] Tasks: postpone, cancel, deadlines, and which must come first
 - [ ] Refresh Today when the app stays open past midnight

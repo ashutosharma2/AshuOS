@@ -2,7 +2,7 @@
 
 Scenario, Obstacle, Action, Result, Troubleshooting. This is how AshuOS was planned and built, the decisions behind it, and what went wrong along the way. The detailed reasoning for each decision is in the [ADRs](adr/).
 
-**Status:** in progress. Phases A and B are built, and phase C has started: goals, milestones and tasks are real and saved on the device. One history of what was done is next.
+**Status:** in progress. Phases A and B are built, and phase C has started: goals, milestones and tasks are real and saved on the device, with a history of what was finished. Projects and systems are next.
 
 ---
 
@@ -58,10 +58,17 @@ Two constraints shape it:
 - Saved everything on the device with a small database, set up so that a damaged file is never replaced by an empty one ([ADR-005](adr/005-save-on-the-device.md)).
 - Took the sample content out of Home and Goals, so it can't mix with real records. The focus and schedule return with the planner in phase D, and memories return to Home in phase H.
 
+### 7. Started one history
+
+- Gave every finished task, milestone and goal one entry in a history that the grid, stats and recaps will share ([ADR-006](adr/006-one-entry-per-finished-thing.md)). Undoing takes the entry out. Deleting doesn't.
+- Filled in everything finished before the history existed.
+- Added a History screen, day by day, where a mistake can be taken out.
+
 ## R: Results
 
 - Goals and tasks are still there after a page reload in the browser. On macOS the saving code kept its records through three abrupt stops. The iOS simulator version builds.
-- 157 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, and damaged files. Twelve deliberate breaks in the new code were each caught.
+- Finishing, undoing, correcting and deleting leave the history right. Checked in the browser too, including data saved before the history existed.
+- 184 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, damaged files, and the history. After each step the new code is broken on purpose to check the tests: twelve breaks for saving and fourteen for the history were all caught.
 - Not checked yet: running on an iPhone or its simulator, Android, and Windows.
 
 ## T: Troubleshooting

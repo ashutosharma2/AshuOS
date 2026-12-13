@@ -1,12 +1,14 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:sembast/sembast.dart';
 
+import '../../features/history/data/history_store.dart';
 import 'open_database_web.dart' if (dart.library.io) 'open_database_io.dart';
 
 /// Where everything is saved on this device (ADR-005).
 final databaseProvider = FutureProvider<Database>((ref) async {
   final database = await openAppDatabase();
   ref.onDispose(database.close);
+  await fillHistory(database);
   return database;
 });
 
@@ -29,6 +31,9 @@ final openMode = DatabaseMode.create;
 abstract final class Stores {
   static final goals = stringMapStoreFactory.store('goals');
   static final tasks = stringMapStoreFactory.store('tasks');
+
+  /// What was finished, and when (ADR-006).
+  static final history = stringMapStoreFactory.store('history');
 }
 
 final changeQueueProvider = Provider<ChangeQueue>((ref) => ChangeQueue());

@@ -84,7 +84,10 @@ class _MilestoneFormState extends ConsumerState<_MilestoneForm>
     final sure = await showAshuConfirm(
       context,
       title: 'Delete this milestone?',
-      message: '“${milestone.title}” will be gone for good. Its tasks stay.',
+      message: [
+        '“${milestone.title}” will be gone for good. Its tasks stay.',
+        if (milestone.isDone) 'Your history keeps that you finished it.',
+      ].join(' '),
       confirmLabel: 'Delete',
       destructive: true,
     );

@@ -98,6 +98,7 @@ void main() {
           AppRoutes.goal('read'),
           AppRoutes.goal('trek'),
           AppRoutes.tasks,
+          AppRoutes.history,
           '/nowhere',
         ]) {
           routerOf(tester).go(path);
