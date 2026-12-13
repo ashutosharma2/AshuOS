@@ -4,3 +4,4 @@
 - 2026-12-03: New product spec: five sections and phases A to K. Built phase A: the app, Inter, readable colours, the reusable parts and navigation for phone, tablet and computer. 57 tests pass; the web, macOS and iOS simulator versions build.
 - 2026-12-03 (later): Phase B. Sample content in all five sections, marked as sample. 108 tests pass. Started a 3D character and parked it.
 - 2026-12-03 (evening): Phase C, step 1. Goals, milestones and tasks can be created, edited, finished and deleted, and are saved on the device. 157 tests pass. Learned that a database's default can be to delete what it can't read.
+- 2026-12-13: Phase C, step 2. One history of finished tasks, milestones and goals, with a screen to see it and take out mistakes. 184 tests pass. Learned that giving each thing one fixed place is simpler than checking for duplicates.

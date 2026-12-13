@@ -1,16 +1,16 @@
 # Next: one task
 
-**Phase C, step 2: one history of what was done**
+**Phase C, step 3: projects and systems**
 
-Goals, milestones and tasks are real and saved. The activity grid, stats and recaps will all read one history of events, so it has to start before there is much to look back on.
+Goals have milestones and tasks, and finished things are kept in a history. The spec also has projects (a finite effort, such as "build a cloud project") and systems (something repeated, such as "gym training").
 
-1. Decide what counts as an event, and how a mistake is undone without rewriting the past. Record it as ADR-006.
-2. Save an event when a task, milestone or goal is finished or opened again. Never two for the same action.
-3. Make the first events from what is already finished, using the times saved with each record.
+1. Decide how a system differs from a habit, because both repeat. Record it as ADR-007.
+2. Create, edit, finish and delete projects and systems, linked to a goal.
+3. Let a task belong to one project or system at most, the same rule as for goals (ADR-004).
 
-Done when: finishing a task and undoing it leaves the history right, and everything finished before this step is in it once.
+Done when: a project and a system can be created, have tasks, and are still there after restarting the app.
 
-After that in phase C: projects and systems, vision items, postponing tasks.
+After that in phase C: vision items, postponing tasks, correcting the day something was finished.
 
 ## End of every phase
 - Update README.md, docs/architecture.md (solid = built, dashed = planned) and docs/project-story.md.
