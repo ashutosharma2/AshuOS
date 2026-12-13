@@ -25,6 +25,13 @@ class ProfileScreen extends ConsumerWidget {
     title: 'Profile',
     subtitle: 'How you are developing over time.',
     children: [
+      _Row(
+        icon: Icons.history,
+        title: 'History',
+        message: 'What you have finished, day by day.',
+        onTap: () => context.go(AppRoutes.history),
+      ),
+      const SizedBox(height: AppSpacing.section),
       AshuAsync<List<CharacterStat>>(
         value: ref.watch(statsProvider),
         what: 'your stats',

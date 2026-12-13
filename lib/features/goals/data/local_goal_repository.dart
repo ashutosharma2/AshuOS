@@ -1,6 +1,9 @@
 import 'package:sembast/sembast.dart';
 
 import '../../../core/storage/app_database.dart';
+import '../../history/data/history_store.dart';
+import '../../history/domain/done_entry.dart';
+import '../../tasks/data/task_record.dart';
 import '../domain/goal.dart';
 import 'goal_record.dart';
 
@@ -21,6 +24,7 @@ class LocalGoalRepository implements GoalRepository {
   @override
   Future<void> save(Goal goal) => _database.transaction((transaction) async {
     await Stores.goals.record(goal.id).put(transaction, goalToRecord(goal));
+    await matchHistory(transaction, historyOfGoal(goal));
     await _changeTasks(
       transaction,
       goal.id,
@@ -56,6 +60,10 @@ class LocalGoalRepository implements GoalRepository {
       final changed = change(task.value);
       if (changed != null) {
         await Stores.tasks.record(task.key).put(transaction, changed);
+        await matchHistory(
+          transaction,
+          historyOfTask(taskFromRecord(task.key, changed)),
+        );
       }
     }
   }

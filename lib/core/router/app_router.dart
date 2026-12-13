@@ -6,6 +6,7 @@ import '../../features/design_gallery/presentation/design_gallery_screen.dart';
 import '../../features/goals/presentation/goal_screen.dart';
 import '../../features/goals/presentation/goals_screen.dart';
 import '../../features/habits/presentation/habits_screen.dart';
+import '../../features/history/presentation/history_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/memories/presentation/memories_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
@@ -18,6 +19,7 @@ import 'destinations.dart';
 /// Addresses that are not one of the five main sections.
 abstract final class AppRoutes {
   static final tasks = '${Destination.home.path}/tasks';
+  static final history = '${Destination.profile.path}/history';
   static final designGallery = '${Destination.profile.path}/design';
 
   static String goal(String id) =>
@@ -54,12 +56,18 @@ final routerProvider = Provider<GoRouter>((ref) {
                           body: GoalScreen(goalId: state.pathParameters['id']!),
                         ),
                       ),
-                    if (item == Destination.profile)
+                    if (item == Destination.profile) ...[
+                      GoRoute(
+                        path: 'history',
+                        builder: (_, _) =>
+                            const Scaffold(body: HistoryScreen()),
+                      ),
                       GoRoute(
                         path: 'design',
                         builder: (_, _) =>
                             const Scaffold(body: DesignGalleryScreen()),
                       ),
+                    ],
                   ],
                 ),
               ],

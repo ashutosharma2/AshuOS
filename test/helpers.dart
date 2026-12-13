@@ -1,11 +1,13 @@
 import 'dart:io';
 
 import 'package:ashuos/app.dart';
+import 'package:ashuos/core/router/app_router.dart';
 import 'package:ashuos/core/storage/app_database.dart';
 import 'package:ashuos/core/theme/app_theme.dart';
 import 'package:ashuos/core/utils/clock.dart';
 import 'package:ashuos/features/goals/data/goal_record.dart';
 import 'package:ashuos/features/goals/domain/goal.dart';
+import 'package:ashuos/features/history/data/history_store.dart';
 import 'package:ashuos/features/tasks/data/task_record.dart';
 import 'package:ashuos/features/tasks/domain/task.dart';
 import 'package:flutter/services.dart';
@@ -13,7 +15,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:sembast/sembast_memory.dart';
+import 'package:sembast/sembast_memory.dart' hide Finder;
 
 import 'fixtures.dart';
 
@@ -31,6 +33,8 @@ Future<Database> memoryDatabase({
   for (final task in tasks) {
     await Stores.tasks.record(task.id).put(database, taskToRecord(task));
   }
+  // Opening the real database does this too.
+  await fillHistory(database);
   return database;
 }
 
@@ -96,3 +100,33 @@ Future<void> pumpPart(WidgetTester tester, Widget child) => tester.pumpWidget(
     home: Scaffold(body: Center(child: child)),
   ),
 );
+
+/// A phone tall enough to show a whole screen at once.
+const tall = Size(393, 1800);
+
+/// The round mark that ticks this task or milestone.
+Finder tick(String title) => find.byWidgetPredicate(
+  (widget) =>
+      widget is Semantics &&
+      widget.properties.checked != null &&
+      widget.properties.label == title,
+);
+
+Future<void> tap(WidgetTester tester, Finder finder) async {
+  await tester.tap(finder);
+  await tester.pumpAndSettle();
+}
+
+/// Opens the screen at this address.
+Future<void> go(WidgetTester tester, String path) async {
+  ProviderScope.containerOf(tester.element(find.byType(AshuApp)))
+      .read(routerProvider)
+      .go(path);
+  await tester.pumpAndSettle();
+}
+
+/// Closes the app and starts it again on the same saved data.
+Future<void> restart(WidgetTester tester, Database database) async {
+  await tester.pumpWidget(const SizedBox());
+  await pumpApp(tester, size: tall, database: database);
+}

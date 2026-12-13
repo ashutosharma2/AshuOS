@@ -105,6 +105,8 @@ class _GoalFormState extends ConsumerState<_GoalForm>
         '“${goal.title}” and its milestones will be gone for good.',
         if (tasks == 1) 'Its task stays, without a goal.',
         if (tasks > 1) 'Its $tasks tasks stay, without a goal.',
+        if (goal.isDone || goal.doneCount > 0)
+          'Your history keeps what you finished.',
       ].join(' '),
       confirmLabel: 'Delete',
       destructive: true,

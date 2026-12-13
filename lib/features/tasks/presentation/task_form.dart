@@ -100,7 +100,10 @@ class _TaskFormState extends ConsumerState<_TaskForm>
     final sure = await showAshuConfirm(
       context,
       title: 'Delete this task?',
-      message: '“${task.title}” will be gone for good.',
+      message: [
+        '“${task.title}” will be gone for good.',
+        if (task.isDone) 'Your history keeps that you finished it.',
+      ].join(' '),
       confirmLabel: 'Delete',
       destructive: true,
     );

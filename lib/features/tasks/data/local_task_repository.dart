@@ -1,6 +1,8 @@
 import 'package:sembast/sembast.dart';
 
 import '../../../core/storage/app_database.dart';
+import '../../history/data/history_store.dart';
+import '../../history/domain/done_entry.dart';
 import '../domain/task.dart';
 import 'task_record.dart';
 
@@ -19,9 +21,10 @@ class LocalTaskRepository implements TaskRepository {
   }
 
   @override
-  Future<void> save(Task task) async {
-    await Stores.tasks.record(task.id).put(_database, taskToRecord(task));
-  }
+  Future<void> save(Task task) => _database.transaction((transaction) async {
+    await Stores.tasks.record(task.id).put(transaction, taskToRecord(task));
+    await matchHistory(transaction, historyOfTask(task));
+  });
 
   @override
   Future<void> delete(String id) async {
