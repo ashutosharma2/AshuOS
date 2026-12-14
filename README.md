@@ -24,7 +24,7 @@ Planned. Everything follows one chain:
 | A Design foundation | ✅ | The app, Inter, colours, reusable parts, and five sections with navigation for phone, tablet and computer |
 | B Application shell | ✅ | All five sections. Habits, Memories and Profile still show sample content, clearly marked |
 | C Goals and tasks | ⏳ | Built: goals, milestones, projects, systems and tasks, saved on the device, and a history of what was finished. Waiting: real habits, vision items |
-| D Daily planner | ⏳ | Next, moved ahead of the rest of C: a plan for every morning, then a notification that brings it |
+| D Daily planner | ⏳ | Built: Home says where to start and suggests up to three things a day, with reasons. One notification each morning brings it, on iPhone and Mac. Next: try it on a real iPhone |
 | E Character stats | | Eight areas of development |
 | F Contribution grid | | A year of real activity |
 | G Recaps | | Daily, weekly, monthly |
@@ -63,13 +63,15 @@ flowchart LR
 | [005](docs/adr/005-save-on-the-device.md) | Save on the device with sembast | Works on all five platforms, and never throws saved records away |
 | [006](docs/adr/006-one-entry-per-finished-thing.md) | The history keeps one entry per finished thing | Nothing is counted twice, and deleting a task doesn't change the past |
 | [007](docs/adr/007-projects-and-systems.md) | Projects end, systems keep going, and habits can sit inside systems | Every task has one clear way up to a goal |
+| [008](docs/adr/008-the-morning-plan.md) | Up to three suggestions a day, each with a reason | Says what to do without deciding for me, and deadlines can't crowd out long-term goals |
+| [009](docs/adr/009-the-morning-notification.md) | The device sends one notification each morning, prepared ahead | Works with the app closed, without a server, and never nags |
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `lib/core/` | Design tokens and theme, reusable parts, saving, router, navigation shell |
-| `lib/features/` | One folder per section, plus tasks, projects and systems (`efforts`), and history. Each has its rules (`domain`), content (`data`) and screens (`presentation`) |
+| `lib/features/` | One folder per section, plus tasks, projects and systems (`efforts`), the daily plan, the morning notification, and history. Each has its rules (`domain`), content (`data`) and screens (`presentation`) |
 | `lib/shared/` | Things several sections use: life areas, dates, small widgets |
 | `assets/fonts/` | Inter and its licence |
 | `test/` | Tests for colours, text, parts, saving, navigation, layout, rules and screens |
@@ -89,6 +91,8 @@ flutter build ios --simulator
 ```
 
 A browser keeps what you save separately for each address, so use the same port every time. To keep real records, use the Mac app: the Chrome window that Flutter opens is for testing.
+
+**On an iPhone:** follow [Put AshuOS on an iPhone](docs/install-on-iphone.md).
 
 Running on the iOS Simulator also needs an iOS runtime, installed from Xcode, Settings, Components.
 

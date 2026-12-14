@@ -31,6 +31,13 @@ class ProfileScreen extends ConsumerWidget {
         message: 'What you have finished, day by day.',
         onTap: () => context.go(AppRoutes.history),
       ),
+      const SizedBox(height: AppSpacing.small),
+      _Row(
+        icon: Icons.alarm,
+        title: 'Morning notification',
+        message: 'What to do, as soon as you wake up.',
+        onTap: () => context.go(AppRoutes.wakeUp),
+      ),
       const SizedBox(height: AppSpacing.section),
       AshuAsync<List<CharacterStat>>(
         value: ref.watch(statsProvider),

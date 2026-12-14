@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/clock.dart';
+import '../../../core/utils/moment.dart';
 import '../../../core/widgets/ashu_card.dart';
 import '../../../core/widgets/ashu_form.dart';
 import '../../../shared/utils/dates.dart';
@@ -51,7 +51,7 @@ class _TaskRow extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final now = ref.watch(clockProvider)();
+    final now = ref.watch(momentProvider);
     final goal = ref
         .watch(goalsProvider)
         .value

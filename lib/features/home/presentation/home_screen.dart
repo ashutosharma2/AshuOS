@@ -4,12 +4,11 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../core/router/app_router.dart';
 import '../../../core/router/destinations.dart';
-import '../../../core/storage/app_database.dart';
 import '../../../core/theme/app_breakpoints.dart';
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/both.dart';
-import '../../../core/utils/clock.dart';
+import '../../../core/utils/moment.dart';
 import '../../../core/widgets/ashu_async.dart';
 import '../../../core/widgets/ashu_button.dart';
 import '../../../core/widgets/ashu_card.dart';
@@ -18,13 +17,11 @@ import '../../../core/widgets/ashu_section_header.dart';
 import '../../../core/widgets/ashu_states.dart';
 import '../../../shared/utils/dates.dart';
 import '../../goals/domain/goal.dart';
-import '../../goals/presentation/goal_providers.dart';
-import '../../tasks/domain/duration_text.dart';
-import '../../tasks/domain/task.dart';
-import '../../tasks/domain/task_lists.dart';
+import '../../plan/domain/day_plan.dart';
+import '../../plan/presentation/plan_providers.dart';
+import '../../plan/presentation/suggestion_list.dart';
 import '../../tasks/presentation/task_form.dart';
 import '../../tasks/presentation/task_list.dart';
-import '../../tasks/presentation/task_providers.dart';
 import '../domain/greeting.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -32,7 +29,7 @@ class HomeScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final now = ref.watch(clockProvider)();
+    final now = ref.watch(momentProvider);
     return AshuPage(
       title: greetingFor(now),
       subtitle: MaterialLocalizations.of(context).formatFullDate(now),
@@ -48,16 +45,11 @@ class HomeScreen extends ConsumerWidget {
         ),
       ],
       children: [
-        AshuAsync<(List<Task>, List<Goal>)>(
-          value: both(ref.watch(tasksProvider), ref.watch(goalsProvider)),
+        AshuAsync<DayPlan>(
+          value: ref.watch(dayPlanProvider),
           what: 'today',
-          onRetry: () {
-            reopenDatabase(ref);
-            ref
-              ..invalidate(tasksProvider)
-              ..invalidate(goalsProvider);
-          },
-          isEmpty: (found) => found.$1.isEmpty && found.$2.isEmpty,
+          onRetry: () => retryPlan(ref),
+          isEmpty: (plan) => plan.hasNothing,
           empty: AshuEmptyState(
             icon: Icons.wb_sunny_outlined,
             title: 'Nothing here yet',
@@ -67,35 +59,26 @@ class HomeScreen extends ConsumerWidget {
               onPressed: () => context.go(Destination.goals.path),
             ),
           ),
-          builder: (found) =>
-              _Today(TodayTasks(found.$1, now), _nextMilestones(found.$2)),
+          builder: _Today.new,
         ),
       ],
     );
   }
 }
 
-/// Each open goal's next milestone.
-List<(Goal, Milestone)> _nextMilestones(List<Goal> goals) => [
-  for (final goal in goals)
-    if (!goal.isDone)
-      if (goal.next case final next?) (goal, next),
-];
-
 class _Today extends StatelessWidget {
-  const _Today(this.tasks, this.milestones);
+  const _Today(this.plan);
 
-  final TodayTasks tasks;
-  final List<(Goal, Milestone)> milestones;
+  final DayPlan plan;
 
   @override
   Widget build(BuildContext context) {
     final wide =
         AppBreakpoints.forWidth(MediaQuery.sizeOf(context).width) ==
         ScreenSize.desktop;
-    final work = _Work(tasks);
-    if (milestones.isEmpty) return work;
-    final next = _NextMilestones(milestones);
+    final work = _Work(plan);
+    if (plan.nextMilestones.isEmpty) return work;
+    final next = _NextMilestones(plan.nextMilestones);
 
     return wide
         ? Row(
@@ -118,48 +101,64 @@ class _Today extends StatelessWidget {
 }
 
 class _Work extends StatelessWidget {
-  const _Work(this.tasks);
+  const _Work(this.plan);
 
-  final TodayTasks tasks;
+  final DayPlan plan;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      if (tasks.first.isNotEmpty) ...[
-        const AshuSectionHeader(title: 'Do these first'),
-        TaskList(tasks.first),
-        const SizedBox(height: AppSpacing.section),
+  Widget build(BuildContext context) {
+    final today = plan.today;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Brief(plan.brief),
+        for (final (title, list) in [
+          if (today.first.isNotEmpty) ('Do these first', TaskList(today.first)),
+          if (today.others.isNotEmpty)
+            (
+              today.first.isEmpty ? 'Today' : 'Also today',
+              TaskList(today.others),
+            ),
+          if (plan.suggestions.isNotEmpty)
+            ('Suggested for today', SuggestionList(plan.suggestions)),
+          if (plan.anyDay.isNotEmpty) ('Any day', TaskList(plan.anyDay)),
+        ]) ...[
+          const SizedBox(height: AppSpacing.section),
+          AshuSectionHeader(title: title),
+          list,
+        ],
       ],
-      if (tasks.others.isNotEmpty) ...[
-        AshuSectionHeader(title: tasks.first.isEmpty ? 'Today' : 'Also today'),
-        TaskList(tasks.others),
-      ] else if (tasks.first.isEmpty) ...[
-        const AshuSectionHeader(title: 'Today'),
-        const Text('Nothing planned for today.', style: AppText.secondary),
-      ],
-      if (tasks.total > 0) ...[
-        if (tasks.others.isNotEmpty) const SizedBox(height: AppSpacing.small),
-        Text(_summary, style: AppText.secondary),
-      ],
-      if (tasks.anyDay.isNotEmpty) ...[
-        const SizedBox(height: AppSpacing.section),
-        const AshuSectionHeader(title: 'Any day'),
-        TaskList(tasks.anyDay),
-      ],
-    ],
-  );
-
-  String get _summary {
-    final left = tasks.minutesLeft;
-    if (tasks.doneCount == tasks.total) {
-      return tasks.total == 1 ? 'Done.' : 'All ${tasks.total} done.';
-    }
-    final done = '${tasks.doneCount} of ${tasks.total} done.';
-    if (left == 0) return done;
-    final about = tasks.someUnknown ? 'At least' : 'About';
-    return '$done $about ${durationText(left)} left.';
+    );
   }
+}
+
+/// The day in two lines, before anything else.
+class _Brief extends StatelessWidget {
+  const _Brief(this.brief);
+
+  final ({String title, String detail}) brief;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(AppSpacing.cardPadding),
+    decoration: const BoxDecoration(
+      color: AppColors.accentBackground,
+      borderRadius: AppRadii.largeCard,
+    ),
+    child: MergeSemantics(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(brief.title, style: AppText.sectionTitle),
+          const SizedBox(height: AppSpacing.micro),
+          Text(
+            brief.detail,
+            style: AppText.body.copyWith(color: AppColors.textSecondary),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 class _NextMilestones extends StatelessWidget {

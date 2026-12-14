@@ -43,7 +43,12 @@ class Task {
       completedAt != null && dateOnly(completedAt!) == dateOnly(day);
 
   /// Finished at [at], or open again when that is null.
-  Task finished(DateTime? at) => Task(
+  Task finished(DateTime? at) => _copy(day, at);
+
+  /// Planned for [day].
+  Task plannedFor(DateTime day) => _copy(dateOnly(day), completedAt);
+
+  Task _copy(DateTime? day, DateTime? completedAt) => Task(
     id: id,
     title: title,
     area: area,
@@ -54,7 +59,7 @@ class Task {
     minutes: minutes,
     isPriority: isPriority,
     createdAt: createdAt,
-    completedAt: at,
+    completedAt: completedAt,
   );
 }
 
