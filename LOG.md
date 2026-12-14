@@ -11,4 +11,4 @@
 - 2026-12-14 (fourth entry): AshuOS runs on a real iPhone for the first time, installed over Wi-Fi with a free account. Learned that the phone has to trust the developer once, by hand.
 - 2026-12-14 (fifth entry): Home offers the morning notification, after it stayed silent on the iPhone because nobody had switched it on. 278 tests pass. Learned that a feature nobody finds is the same as one that's missing.
 - 2026-12-14 (sixth entry): The first notification arrived on the iPhone.
-- 2026-12-14 (seventh entry): A new goal gets a suggested plan from an AI, with my own key. 313 tests pass. No real plan has been made yet. Learned to test the free option before paying, and to check everything an AI sends back.
+- 2026-12-14 (seventh entry): A new goal gets a suggested plan from an AI, with my own key. The first real plan was refused over one long name, then fixed. 316 tests pass. Learned to test the free option before paying, and to check everything an AI sends back.

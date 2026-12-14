@@ -23,7 +23,7 @@ So AshuOS asks **Claude**, made by Anthropic, for one plan per goal.
 - **Only three things are sent:** the goal's title, why it matters, and its area of life. Not the target date, the tasks, or anything else. A test checks this.
 - **By itself, once.** With a key saved, a new goal gets its plan straight away. The plan is kept until it's used or turned down, so leaving the page never pays twice. Another one is made only when I ask.
 - **A suggestion, not a decision.** Milestones, one system and three or four first tasks are shown, and I take out what doesn't fit. Nothing is saved until I use it, and then all of it is saved together.
-- **The answer isn't trusted.** It has a fixed shape, and every title, number and day is checked. Anything odd is turned down, not repaired.
+- **The answer isn't trusted.** It has a fixed shape, and every title, number and day is checked. A name that's too long is shortened. Anything odd is turned down, not repaired.
 
 Alternatives considered:
 
@@ -33,8 +33,8 @@ Alternatives considered:
 
 ## Result
 
-- Any goal can have a plan within about a minute.
-- Each plan costs an estimated 5 to 10 US cents. This hasn't been measured yet.
+- Any goal can have a plan. Three real ones were made on an iPhone on 2026-12-14. The two with the final instructions took 5 and 7 seconds.
+- They cost between 1 and 3 US cents each, worked out from the tokens used and a price of 4 and 20 US dollars per million.
 - It needs the internet, a key and credit. Without them, everything else still works.
 - It works on iPhone and Mac. A browser has no safe place for a key, and Android and Windows aren't set up.
 - Plans can still be wrong, and the page says so.
@@ -44,4 +44,5 @@ Revisit after ten real plans: how many tasks were kept, and what they really cos
 
 ## Troubleshooting
 
+- **The first real plan was thrown away, although it was good.** One task's name was longer than 120 characters, and the check refused the whole plan. Names are now shortened, the instructions ask for short ones, and an error shows its code. Lesson: checking an answer strictly shouldn't cost the person the answer.
 - **The first test for asking twice proved nothing.** Switching sections keeps the page open, so it never asked again anyway. The test now closes the page too.
