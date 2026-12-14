@@ -149,11 +149,13 @@ void main() {
     final repository = LocalWakeUpRepository(await memoryDatabase());
     expect(await repository.settings(), const WakeUpSettings());
     expect((await repository.settings()).isOn, isFalse);
+    expect((await repository.settings()).isDecided, isFalse);
     const changed = WakeUpSettings(
       isOn: true,
       hour: 6,
       minute: 45,
       showDetails: false,
+      isDecided: true,
     );
     await repository.save(changed);
     expect(await repository.settings(), changed);
@@ -166,6 +168,69 @@ void main() {
     await pumpApp(tester, size: tall, alerts: alerts);
     expect(alerts.prepared, isEmpty);
     expect(alerts.timesAsked, 0);
+  });
+
+  testWidgets('Home offers it, and turning it on leads to the time', (
+    tester,
+  ) async {
+    final alerts = FakeAlerts(allowed: false);
+    final database = await pumpApp(tester, size: tall, alerts: alerts);
+    expect(find.text('Get your plan every morning?'), findsOneWidget);
+    expect(alerts.timesAsked, 0, reason: 'offering is not asking');
+
+    await tap(tester, find.text('Turn on'));
+    expect(alerts.timesAsked, 1);
+    expect(find.text('7:00 AM'), findsOneWidget);
+    expect(find.text('Try it in 10 seconds'), findsOneWidget);
+    expect(alerts.prepared, hasLength(7));
+
+    await go(tester, Destination.home.path);
+    expect(find.text('Get your plan every morning?'), findsNothing);
+    await restart(tester, database);
+    expect(find.text('Get your plan every morning?'), findsNothing);
+  });
+
+  testWidgets('no thanks means it is never offered again', (tester) async {
+    final alerts = FakeAlerts();
+    final database = await pumpApp(tester, size: tall, alerts: alerts);
+    await tap(tester, find.text('No thanks'));
+    expect(find.text('Get your plan every morning?'), findsNothing);
+    expect(alerts.timesAsked, 0);
+    expect(alerts.prepared, isEmpty);
+    await restart(tester, database);
+    expect(find.text('Get your plan every morning?'), findsNothing);
+    expect(find.text('Good evening'), findsOneWidget);
+  });
+
+  testWidgets('it is offered, and can be tried, before anything is saved', (
+    tester,
+  ) async {
+    final alerts = FakeAlerts();
+    await pumpApp(
+      tester,
+      size: tall,
+      alerts: alerts,
+      database: await memoryDatabase(),
+    );
+    await tap(tester, find.text('Turn on'));
+    expect(find.text('Nothing to send yet'), findsOneWidget);
+    await tap(tester, find.text('Try it in 10 seconds'));
+    expect(alerts.triedOut.single.title, 'AshuOS can reach you');
+    expect(alerts.prepared, isEmpty, reason: 'mornings stay quiet');
+  });
+
+  testWidgets('a no to the device’s question still leads to the help', (
+    tester,
+  ) async {
+    final alerts = FakeAlerts(allowed: false)..answer = false;
+    await pumpApp(tester, size: tall, alerts: alerts);
+    await tap(tester, find.text('Turn on'));
+    expect(find.text('Notifications are off for AshuOS'), findsOneWidget);
+  });
+
+  testWidgets('a device that cannot do it is not offered it', (tester) async {
+    await pumpApp(tester, size: tall, alerts: FakeAlerts(isSupported: false));
+    expect(find.text('Get your plan every morning?'), findsNothing);
   });
 
   testWidgets('switching it on asks, prepares the mornings and shows the '

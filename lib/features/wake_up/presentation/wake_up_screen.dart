@@ -79,16 +79,12 @@ class _Settings extends ConsumerWidget {
           ref.read(wakeUpSettingsProvider.notifier).change(change),
         );
 
-    Future<void> switchTo(bool on) async {
-      if (on) {
-        // The answer is shown below, so a no still leaves this switched on
-        // and says what to do about it.
-        final asked = ref.read(deviceAlertsProvider).askPermission();
-        if (!await saveOrSay(context, asked)) return;
-        ref.invalidate(alertsAllowedProvider);
-      }
-      change((now) => now.copyWith(isOn: on));
-    }
+    void switchTo(bool on) => on
+        ? saveOrSay(
+            context,
+            ref.read(wakeUpSettingsProvider.notifier).switchOn(),
+          )
+        : change((now) => now.copyWith(isOn: false));
 
     Future<void> chooseTime() async {
       final chosen = await showTimePicker(context: context, initialTime: time);
@@ -186,12 +182,13 @@ class _Next extends ConsumerWidget {
             ..invalidate(wakeUpSyncProvider);
         },
         isEmpty: (found) => found.$1.isEmpty,
-        empty: const AshuEmptyState(
+        empty: AshuEmptyState(
           icon: Icons.notifications_none,
           title: 'Nothing to send yet',
           message:
               'Add a task or a goal first. A morning with nothing to say '
               'stays quiet.',
+          action: _TryIt(exampleMessage(ref.watch(momentProvider))),
         ),
         builder: (found) {
           final message = found.$1.first;
@@ -229,26 +226,7 @@ class _Next extends ConsumerWidget {
               const SizedBox(height: AppSpacing.standard),
               Align(
                 alignment: AlignmentDirectional.centerStart,
-                child: AshuButton.secondary(
-                  label: 'Try it in 10 seconds',
-                  onPressed: () async {
-                    final messenger = ScaffoldMessenger.of(context);
-                    final sent = await saveOrSay(
-                      context,
-                      ref.read(deviceAlertsProvider).tryOut(message),
-                    );
-                    if (sent) {
-                      messenger.showSnackBar(
-                        const SnackBar(
-                          content: Text(
-                            'Coming in 10 seconds. Lock your screen to see it '
-                            'there.',
-                          ),
-                        ),
-                      );
-                    }
-                  },
-                ),
+                child: _TryIt(message),
               ),
               if (defaultTargetPlatform == TargetPlatform.iOS) ...[
                 const SizedBox(height: AppSpacing.large),
@@ -262,4 +240,32 @@ class _Next extends ConsumerWidget {
           );
         },
       );
+}
+
+/// Sends this message in a few seconds, to see it arrive.
+class _TryIt extends ConsumerWidget {
+  const _TryIt(this.message);
+
+  final WakeUpMessage message;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => AshuButton.secondary(
+    label: 'Try it in 10 seconds',
+    onPressed: () async {
+      final messenger = ScaffoldMessenger.of(context);
+      final sent = await saveOrSay(
+        context,
+        ref.read(deviceAlertsProvider).tryOut(message),
+      );
+      if (sent) {
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Coming in 10 seconds. Lock your screen to see it there.',
+            ),
+          ),
+        );
+      }
+    },
+  );
 }

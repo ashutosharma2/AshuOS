@@ -43,6 +43,14 @@ class WakeUpSettingsNotifier extends AsyncNotifier<WakeUpSettings> {
         await (await ref.read(wakeUpRepositoryProvider.future)).save(next);
         state = AsyncData(next);
       });
+
+  /// Asks the device for permission, then switches it on. If the answer is no,
+  /// it still goes on, and its page says what to do about that.
+  Future<void> switchOn() async {
+    await ref.read(deviceAlertsProvider).askPermission();
+    ref.invalidate(alertsAllowedProvider);
+    await change((now) => now.copyWith(isOn: true));
+  }
 }
 
 /// Whether the device lets AshuOS send notifications. Looked at again each
