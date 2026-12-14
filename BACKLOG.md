@@ -5,7 +5,7 @@ Work in order. A phase starts when the one before it works and is tested.
 ## Questions to settle
 
 - [x] **Saving on the device.** Settled: from phase C, with sembast (ADR-005)
-- [ ] **Habits** are a main section but belong to no phase. Suggested: phase C
+- [ ] **Habits** are a main section but belong to no phase. Suggested: phase C, after the morning plan. A habit can sit inside a system (ADR-007)
 - [ ] **Memories** (H) come after recaps (G), which use them. Suggested: swap them
 - [ ] **Earlier modules.** The academics, finance and career trackers and the five hobby pages aren't in the new spec. Parked under Later, not dropped
 - [ ] **Stat weights.** The example adds up to 100% without Financial Literacy. Decide what it starts with
@@ -34,13 +34,18 @@ Work in order. A phase starts when the one before it works and is tested.
 - [x] Tasks: create, edit, complete, delete, filter by area and by done
 - [x] One history that the grid, stats and recaps will all read, with no double counting and a way to correct mistakes (ADR-006)
 - [ ] Correct the day something was finished, such as ticking yesterday's task this morning
-- [ ] Projects and systems. Decide how a system differs from a habit
+- [x] Projects and systems: create, edit, finish or stop, delete, with tasks (ADR-007)
 - [ ] Vision items
 - [ ] Goals: importance. Milestones: target dates and their own order
 - [ ] Tasks: postpone, cancel, deadlines, and which must come first
 - [ ] Refresh Today when the app stays open past midnight
 
-## D Daily planner
+## D Daily planner (moved ahead of the rest of C)
+- [ ] The morning plan: up to three tasks for today, why each one, and a tap to accept, swap or skip
+- [ ] When a goal has no task to do next, ask for the first small step
+- [ ] A notification at a chosen wake-up time with today's plan. Off until switched on, and it can hide details on the lock screen
+- [ ] Running on a phone, so the notification reaches me there
+- [ ] Later: read the calendar, with permission, so the plan fits the day
 - [ ] Today's focus, suggested priorities and order, task estimates
 - [ ] Approve, edit or reject every suggestion
 - [ ] End-of-day review; what to do with tasks that keep slipping
