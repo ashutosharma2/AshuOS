@@ -36,6 +36,9 @@ abstract final class Stores {
   /// Projects and systems (ADR-007).
   static final efforts = stringMapStoreFactory.store('efforts');
 
+  /// Suggestions turned down today (ADR-008).
+  static final skips = stringMapStoreFactory.store('skips');
+
   /// What was finished, and when (ADR-006).
   static final history = stringMapStoreFactory.store('history');
 }

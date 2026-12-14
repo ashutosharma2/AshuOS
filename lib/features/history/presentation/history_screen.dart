@@ -8,7 +8,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/both.dart';
-import '../../../core/utils/clock.dart';
+import '../../../core/utils/moment.dart';
 import '../../../core/widgets/ashu_async.dart';
 import '../../../core/widgets/ashu_button.dart';
 import '../../../core/widgets/ashu_card.dart';
@@ -79,7 +79,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           final (entries, ((tasks, goals), efforts)) = found;
           final places = placesOf(tasks, goals, efforts);
           final days = byDay(entries);
-          final now = ref.watch(clockProvider)();
+          final now = ref.watch(momentProvider);
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

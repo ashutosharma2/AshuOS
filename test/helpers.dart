@@ -62,6 +62,7 @@ Future<Database> pumpApp(
   double textScale = 1,
   Database? database,
   Future<Database> Function()? openDatabase,
+  DateTime Function()? clock,
   List<Override> overrides = const [],
 }) async {
   final saved =
@@ -83,7 +84,7 @@ Future<Database> pumpApp(
       overrides: [
         ...overrides,
         databaseProvider.overrideWith((ref) => openDatabase?.call() ?? saved),
-        clockProvider.overrideWithValue(() => testNow),
+        clockProvider.overrideWithValue(clock ?? () => testNow),
       ],
       child: const AshuApp(),
     ),
