@@ -2,11 +2,11 @@
 
 **Phase D, step 3: a real morning on a real iPhone**
 
-The app is installed and opens on an iPhone 16. Its screens haven't been checked there, and nobody has seen the notification arrive.
+The app is installed and opens on an iPhone 16. A test notification arrived there on 2026-12-14. Its screens haven't been checked, and no real morning has come yet.
 
 1. ~~Install it: [Put AshuOS on an iPhone](docs/install-on-iphone.md).~~ Done. It has to be installed again every 7 days.
 2. Look at every screen on the phone. Check the notch, the keyboard over forms, and text size.
-3. Switch on the morning notification and try it with the phone locked.
+3. ~~Turn on the morning notification from Home, and try it.~~ Done: it arrived.
 4. Add real goals and tasks on the phone, and see what arrives the next morning.
 
 Done when: the phone shows the right thing to start with in the morning, with the app closed, and tapping it opens Home.

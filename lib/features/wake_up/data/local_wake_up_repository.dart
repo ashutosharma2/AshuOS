@@ -20,6 +20,8 @@ class LocalWakeUpRepository implements WakeUpRepository {
       hour: saved['hour']! as int,
       minute: saved['minute']! as int,
       showDetails: saved['showDetails']! as bool,
+      // Only a choice is ever saved.
+      isDecided: true,
     );
   }
 

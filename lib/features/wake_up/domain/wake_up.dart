@@ -13,6 +13,7 @@ class WakeUpSettings {
     this.hour = 7,
     this.minute = 0,
     this.showDetails = true,
+    this.isDecided = false,
   });
 
   final bool isOn;
@@ -21,6 +22,9 @@ class WakeUpSettings {
 
   /// Whether a locked screen may show what there is to do.
   final bool showDetails;
+
+  /// Whether the person has chosen yes or no yet. Until then, Home offers it.
+  final bool isDecided;
 
   WakeUpSettings copyWith({
     bool? isOn,
@@ -32,6 +36,7 @@ class WakeUpSettings {
     hour: hour ?? this.hour,
     minute: minute ?? this.minute,
     showDetails: showDetails ?? this.showDetails,
+    isDecided: true,
   );
 
   @override
@@ -40,10 +45,11 @@ class WakeUpSettings {
       other.isOn == isOn &&
       other.hour == hour &&
       other.minute == minute &&
-      other.showDetails == showDetails;
+      other.showDetails == showDetails &&
+      other.isDecided == isDecided;
 
   @override
-  int get hashCode => Object.hash(isOn, hour, minute, showDetails);
+  int get hashCode => Object.hash(isOn, hour, minute, showDetails, isDecided);
 }
 
 /// One notification and when it comes.
@@ -123,6 +129,13 @@ String? _then(List<Task> rest) => switch (rest) {
   [final one, final two, ...] =>
     'Then “${one.title}”, “${two.title}” and more.',
 };
+
+/// Shown when trying it out before there is anything to say.
+WakeUpMessage exampleMessage(DateTime at) => WakeUpMessage(
+  at: at,
+  title: 'AshuOS can reach you',
+  body: 'Once you have a task or a goal, this says where to start.',
+);
 
 abstract interface class WakeUpRepository {
   Future<WakeUpSettings> settings();

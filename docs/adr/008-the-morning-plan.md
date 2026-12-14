@@ -1,6 +1,6 @@
 # ADR-008: The app suggests up to three things a day, and says why
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 
 ## Scenario

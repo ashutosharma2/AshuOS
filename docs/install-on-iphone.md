@@ -25,7 +25,7 @@ You need the Mac with this project, an iPhone and an Apple account. A free accou
 
 ## Switch on the morning notification
 
-In AshuOS on the iPhone: Profile, then Morning notification. Switch it on, allow notifications, and choose a time. "Try it in 10 seconds" shows what it looks like.
+In AshuOS on the iPhone, Home offers it: tap **Turn on**, then **Allow**, and choose a time. "Try it in 10 seconds" shows what it looks like. It's also in Profile, under Morning notification.
 
 ## Every 7 days
 

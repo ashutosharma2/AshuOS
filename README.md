@@ -24,7 +24,7 @@ Planned. Everything follows one chain:
 | A Design foundation | ✅ | The app, Inter, colours, reusable parts, and five sections with navigation for phone, tablet and computer |
 | B Application shell | ✅ | All five sections. Habits, Memories and Profile still show sample content, clearly marked |
 | C Goals and tasks | ⏳ | Built: goals, milestones, projects, systems and tasks, saved on the device, and a history of what was finished. Waiting: real habits, vision items |
-| D Daily planner | ⏳ | Built: Home says where to start and suggests up to three things a day, with reasons. One notification each morning brings it, on iPhone and Mac. The app opens on a real iPhone. Next: check its screens and a real morning there |
+| D Daily planner | ⏳ | Built: Home says where to start and suggests up to three things a day, with reasons. One notification each morning brings it, on iPhone and Mac. It arrives on a real iPhone. Next: check the screens and a real morning there |
 | E Character stats | | Eight areas of development |
 | F Contribution grid | | A year of real activity |
 | G Recaps | | Daily, weekly, monthly |

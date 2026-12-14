@@ -1,6 +1,6 @@
 # ADR-007: Projects end, systems keep going, and habits can sit inside systems
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-14
 
 ## Scenario
