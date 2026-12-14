@@ -19,7 +19,7 @@ You need the Mac with this project, an iPhone and an Apple account. A free accou
    flutter run --release
    ```
    Choose the iPhone if it asks. The first time also registers the iPhone with your account.
-6. **Trust yourself as the developer.** The first time, the app is installed but won't open. On the iPhone: Settings, then General, then VPN & Device Management. Tap your account, then **Trust**.
+6. **Trust yourself as the developer.** The first time, the app is installed but won't open. The iPhone says its device management settings don't allow apps from this developer. That's normal. On the iPhone: Settings, then General, then VPN & Device Management. Tap your account, then **Trust**. It needs the internet.
 
 `--release` matters. The normal test version only opens while the Mac runs it, so it can't be opened from the home screen.
 
@@ -33,6 +33,7 @@ An app signed with a free account stops opening after 7 days. With the iPhone on
 
 ## Good to know
 
+- **This worked** on 2026-12-14 with Xcode 27.2, an iPhone 16 and iOS 27.2.1, over Wi-Fi.
 - **The iPhone starts empty.** What you saved on the Mac or in a browser stays there until syncing is built (phase K).
 - **If it fails with "Your team has no devices",** you ran `flutter build ios`. Use `flutter run --release`, which registers the iPhone.
 
