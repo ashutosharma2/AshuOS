@@ -18,6 +18,7 @@ import '../../../shared/widgets/life_area_label.dart';
 import '../../efforts/domain/effort.dart';
 import '../../efforts/presentation/effort_form.dart';
 import '../../efforts/presentation/effort_list.dart';
+import '../../planner/presentation/planner_providers.dart';
 import '../domain/goal.dart';
 import 'goal_form.dart';
 import 'goal_providers.dart';
@@ -39,12 +40,25 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
         ? await addGoal(context)
         : await addEffort(context, kind);
     if (id == null || !mounted) return;
-    context.go(kind == null ? AppRoutes.goal(id) : AppRoutes.effort(id));
+    // With a key saved, a new goal gets its plan by itself.
+    final plans =
+        kind == null &&
+        ref.read(keyVaultProvider).isSupported &&
+        (ref.read(hasKeyProvider).value ?? false);
+    context.go(
+      plans
+          ? AppRoutes.goalPlan(id)
+          : kind == null
+          ? AppRoutes.goal(id)
+          : AppRoutes.effort(id),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final kind = _kind;
+    // Read when a goal is added, so it has to be ready by then.
+    ref.watch(hasKeyProvider);
     return AshuPage(
       title: 'Goals',
       subtitle: 'Where you want to go, and the steps that get you there.',

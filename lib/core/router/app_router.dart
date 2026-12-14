@@ -10,6 +10,8 @@ import '../../features/habits/presentation/habits_screen.dart';
 import '../../features/history/presentation/history_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/memories/presentation/memories_screen.dart';
+import '../../features/planner/presentation/plan_screen.dart';
+import '../../features/planner/presentation/planner_settings_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/tasks/presentation/tasks_screen.dart';
 import '../../features/wake_up/presentation/wake_up_screen.dart';
@@ -23,10 +25,14 @@ abstract final class AppRoutes {
   static final tasks = '${Destination.home.path}/tasks';
   static final history = '${Destination.profile.path}/history';
   static final wakeUp = '${Destination.profile.path}/morning';
+  static final planner = '${Destination.profile.path}/plans';
   static final designGallery = '${Destination.profile.path}/design';
 
   static String goal(String id) =>
       '${Destination.goals.path}/${Uri.encodeComponent(id)}';
+
+  /// The suggested plan for a goal.
+  static String goalPlan(String id) => '${goal(id)}/plan';
 
   /// A project or a system.
   static String effort(String id) =>
@@ -70,6 +76,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                         builder: (_, state) => Scaffold(
                           body: GoalScreen(goalId: state.pathParameters['id']!),
                         ),
+                        routes: [
+                          GoRoute(
+                            path: 'plan',
+                            builder: (_, state) => Scaffold(
+                              body: PlanScreen(
+                                goalId: state.pathParameters['id']!,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ],
                     if (item == Destination.profile) ...[
@@ -81,6 +97,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                       GoRoute(
                         path: 'morning',
                         builder: (_, _) => const Scaffold(body: WakeUpScreen()),
+                      ),
+                      GoRoute(
+                        path: 'plans',
+                        builder: (_, _) =>
+                            const Scaffold(body: PlannerSettingsScreen()),
                       ),
                       GoRoute(
                         path: 'design',

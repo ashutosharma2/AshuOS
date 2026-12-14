@@ -38,6 +38,13 @@ class ProfileScreen extends ConsumerWidget {
         message: 'What to do, as soon as you wake up.',
         onTap: () => context.go(AppRoutes.wakeUp),
       ),
+      const SizedBox(height: AppSpacing.small),
+      _Row(
+        icon: Icons.auto_awesome_outlined,
+        title: 'Goal plans',
+        message: 'Let AshuOS turn your goals into steps.',
+        onTap: () => context.go(AppRoutes.planner),
+      ),
       const SizedBox(height: AppSpacing.section),
       AshuAsync<List<CharacterStat>>(
         value: ref.watch(statsProvider),
