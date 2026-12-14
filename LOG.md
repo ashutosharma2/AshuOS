@@ -7,3 +7,4 @@
 - 2026-12-13: Phase C, step 2. One history of finished tasks, milestones and goals, with a screen to see it and take out mistakes. 184 tests pass. Learned that giving each thing one fixed place is simpler than checking for duplicates.
 - 2026-12-14: Phase C, step 3. Projects and systems, linked to goals and tasks. 214 tests pass. Moved the morning plan ahead in the roadmap. Learned that a form has to keep what it can't look up.
 - 2026-12-14 (later): Phase D, step 1. Home opens with where to start and suggests up to three things a day, with reasons. 246 tests pass. Learned that a rule has to look at the whole day, not just what's left of it.
+- 2026-12-14 (third entry): Phase D, step 2. One morning notification with where to start, prepared a week ahead by the device. 273 tests pass. Not yet seen on an iPhone. Learned that a closed app can't decide anything, so it has to prepare.

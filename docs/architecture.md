@@ -78,7 +78,7 @@ flowchart LR
 
 ## 4. The morning plan
 
-Plain rules pick what to suggest ([ADR-008](adr/008-the-morning-plan.md)). Nothing is planned until a suggestion is accepted.
+Plain rules pick what to suggest ([ADR-008](adr/008-the-morning-plan.md)). Nothing is planned until a suggestion is accepted. The same rules write the morning notification ([ADR-009](adr/009-the-morning-notification.md)), which the iPhone or Mac sends with the app closed.
 
 ```mermaid
 flowchart LR
@@ -89,9 +89,9 @@ flowchart LR
     Rules --> Suggest["Up to three suggestions,<br/>with reasons"]
     Suggest -- "add to today" --> Records
     Suggest -- "not today" --> Skips
-    Brief -.-> Notice["Wake-up notification"]
+    Rules -- "the next seven mornings" --> Notice["Morning notifications,<br/>kept by the device"]
     Calendar["Calendar, with permission"] -.-> Rules
 
-    class Notice,Calendar planned
+    class Calendar planned
     classDef planned stroke-dasharray: 5 5
 ```
