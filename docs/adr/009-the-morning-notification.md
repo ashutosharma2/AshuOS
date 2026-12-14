@@ -47,5 +47,5 @@ Revisit after two weeks of real mornings, and when syncing arrives.
 
 ## Troubleshooting
 
-- **Nothing arrived in the first try on the iPhone.** A small test version asked the phone: AshuOS had no permission, and the setting had never been switched on. It was hidden in Profile, and the test button only appeared once there were tasks. Home now offers it.
+- **Nothing arrived in the first try on the iPhone.** A small test version asked the phone: AshuOS had no permission, and the setting had never been switched on. It was hidden in Profile, and the test button only appeared once there were tasks. Home now offers it, and the next try arrived.
 - **Two breaks weren't noticed by the tests.** Naming a task that was already done, and bothering the device when nothing had changed. Both have tests now.

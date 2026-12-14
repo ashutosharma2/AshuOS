@@ -89,10 +89,10 @@ Two constraints shape it:
 
 - Goals and tasks are still there after a page reload in the browser. On macOS the saving code kept its records through three abrupt stops. The iOS simulator version builds.
 - Finishing, undoing, correcting and deleting leave the history right. Checked in the browser too, including data saved before the history existed.
-- The real notification calls work on macOS: seven mornings prepared, replaced and cleared. No notification has been seen arriving yet.
+- The real notification calls work on macOS: seven mornings prepared, replaced and cleared. On an iPhone 16, a test notification arrived.
 - Saving works on the iPhone: a test file was still right after closing and opening the app.
 - 278 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, damaged files, and the history. After each step the new code is broken on purpose to check the tests: twelve breaks for saving, fourteen for the history, fourteen for projects and systems, and eighteen for the morning plan were all caught. Of sixteen for the notification, two were missed at first and now have tests.
-- The app is installed and opens on an iPhone 16. Its screens and the notification haven't been checked there.
+- The app is installed and opens on an iPhone 16. Its screens haven't been checked there, and no real morning has come yet.
 - Not checked yet: Android and Windows.
 
 ## T: Troubleshooting
