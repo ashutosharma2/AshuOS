@@ -174,7 +174,7 @@ class _Facts extends StatelessWidget {
       for (final fact in const [
         'What is sent: the goal’s title, why it matters and its area of life. '
             'Nothing else in AshuOS is sent.',
-        'What it costs: about 5 to 10 US cents for each plan, from your own '
+        'What it costs: about 1 to 3 US cents for each plan, from your own '
             'Anthropic account.',
         'Where your key is: in this device’s Keychain, never in AshuOS’s own '
             'data.',

@@ -93,11 +93,16 @@ GoalPlan? readPlan(Object? answer) {
   );
 }
 
-String? _title(Object? value) =>
-    value is String && titleProblem(value) == null ? value.trim() : null;
+/// Too long is no reason to lose a whole plan that was paid for, so a long
+/// text is shortened. An empty or missing one still is.
+String? _title(Object? value) => _text(value, maxTitleLength);
 
-String? _note(Object? value) =>
-    value is String && noteProblem(value) == null ? value.trim() : null;
+String? _note(Object? value) => _text(value, maxNoteLength);
+
+String? _text(Object? value, int limit) =>
+    value is String && value.trim().isNotEmpty
+    ? shorten(value.trim(), limit)
+    : null;
 
 /// Everything a used plan adds. [newId] gives each thing its own id.
 ({List<Milestone> milestones, Effort? system, List<Task> tasks}) whatToAdd(
@@ -163,13 +168,19 @@ enum PlannerProblem {
 }
 
 class PlannerException implements Exception {
-  const PlannerException(this.problem);
+  const PlannerException(this.problem, {this.status});
 
   final PlannerProblem problem;
 
+  /// What the service answered with, such as 400.
+  final int? status;
+
+  /// A short name for what went wrong, to tell someone who can fix it.
+  String get code => status == null ? problem.name : '${problem.name} $status';
+
   /// Never holds the key or the goal, so it is safe to log.
   @override
-  String toString() => 'PlannerException: ${problem.name}';
+  String toString() => 'PlannerException: $code';
 }
 
 abstract interface class GoalPlanner {

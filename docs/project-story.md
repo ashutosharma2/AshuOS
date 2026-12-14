@@ -97,7 +97,8 @@ Two constraints shape it:
 - Finishing, undoing, correcting and deleting leave the history right. Checked in the browser too, including data saved before the history existed.
 - The real notification calls work on macOS: seven mornings prepared, replaced and cleared. On an iPhone 16, a test notification arrived.
 - Saving works on the iPhone: a test file was still right after closing and opening the app.
-- 313 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, damaged files, and the history. After each step the new code is broken on purpose to check the tests: twelve breaks for saving, fourteen for the history, fourteen for projects and systems, and eighteen for the morning plan were all caught. Of sixteen for the notification, two were missed at first, and one of sixteen for goal plans. All three now have tests.
+- The AI made good plans for two different goals on the iPhone, in 5 to 7 seconds and for 1 to 2 US cents each.
+- 316 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, damaged files, and the history. After each step the new code is broken on purpose to check the tests: twelve breaks for saving, fourteen for the history, fourteen for projects and systems, and eighteen for the morning plan were all caught. Of sixteen for the notification, two were missed at first, and one of sixteen for goal plans. All three now have tests.
 - The app is installed and opens on an iPhone 16. Its screens haven't been checked there, and no real morning has come yet.
 - Not checked yet: Android and Windows.
 
@@ -111,4 +112,5 @@ Two constraints shape it:
 - **The first iPhone build failed with "Your team has no devices".** A plain build doesn't register the iPhone with the account. Installing straight to the phone does.
 - **Xcode wants the team's ID in a file that gets published.** It now lives in a file Git ignores.
 - **The first notification never arrived on the iPhone.** Asking the phone showed it had never been switched on, because the switch was hidden in Profile. Home now offers it. Lesson: ask the device before reading more code.
+- **The first real plan was good, and the app threw it away.** One name was too long for a check. It now shortens names, and errors show their code.
 - **The iOS Simulator can't run here yet.** Xcode has the iOS tools but no simulator runtime. The app still builds for it.

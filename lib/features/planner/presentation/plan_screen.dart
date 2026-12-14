@@ -104,8 +104,8 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
               ),
               AsyncError(:final error) => _Problem(
                 error is PlannerException
-                    ? error.problem
-                    : PlannerProblem.unexpected,
+                    ? error
+                    : const PlannerException(PlannerProblem.unexpected),
                 onRetry: () => _ask(goal),
               ),
               _ => const _Working(),
@@ -125,7 +125,7 @@ class _Working extends StatelessWidget {
     children: [
       AshuLoadingState(label: 'Making your plan'),
       Text(
-        'Making your plan. This can take up to a minute.',
+        'Making your plan. This usually takes a few seconds.',
         style: AppText.secondary,
         textAlign: TextAlign.center,
       ),
@@ -134,13 +134,14 @@ class _Working extends StatelessWidget {
 }
 
 class _Problem extends StatelessWidget {
-  const _Problem(this.problem, {required this.onRetry});
+  const _Problem(this.error, {required this.onRetry});
 
-  final PlannerProblem problem;
+  final PlannerException error;
   final VoidCallback onRetry;
 
   @override
   Widget build(BuildContext context) {
+    final problem = error.problem;
     final (title, message) = switch (problem) {
       PlannerProblem.noKey => (
         'Your key is missing',
@@ -166,9 +167,15 @@ class _Problem extends StatelessWidget {
         'No plan for this goal',
         'The planner declined this one. You can add the steps yourself.',
       ),
-      PlannerProblem.unreadable || PlannerProblem.unexpected => (
-        'That plan did not work out',
-        'Your goal is saved. Try once more, or add the steps yourself.',
+      PlannerProblem.unreadable => (
+        'The plan came back damaged',
+        'This try still cost a few cents. Your goal is saved. Try once more, '
+            'or add the steps yourself. Code: ${error.code}.',
+      ),
+      PlannerProblem.unexpected => (
+        'Something in AshuOS went wrong',
+        'Your goal is saved. Trying again may not help. '
+            'Code: ${error.code}.',
       ),
     };
     final aboutKey =

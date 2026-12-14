@@ -2,9 +2,9 @@
 
 **Phase D, step 4: the first real plans**
 
-AshuOS can now turn a goal into milestones, a system and first tasks. It has only been tested with a stand-in for the AI.
+AshuOS can now turn a goal into milestones, a system and first tasks. Three real test plans were made on the iPhone. None has been used yet.
 
-1. Add a key on the iPhone, and make the first real plan.
+1. ~~Add a key on the iPhone.~~ Done. Use the first real plan.
 2. Judge it: what was kept, what was taken out, and what it cost.
 3. Improve the instructions where plans are vague, too much, or wrong.
 4. Suggest the next tasks once the first ones are done.
