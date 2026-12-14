@@ -1,17 +1,17 @@
 # Next: one task
 
-**Phase D, step 1: the morning plan**
+**Phase D, step 2: the wake-up notification**
 
-The app waits to be opened and shows a list. It should say what to do today, as soon as the day starts. The plan comes first, because a notification is only as good as what it says.
+Home now says what to do today, but only when it's opened. One notification at a chosen time should bring it.
 
-1. Pick up to three tasks for today from everything that's open: what's planned, what's due, what's marked to do first, and goals that haven't moved for a while. Plain rules, the same answer every time. Record them as ADR-008.
-2. Say why each one was picked, in a few words.
-3. Accept, swap or skip each suggestion. Nothing is planned until it's accepted.
-4. When a goal has nothing to do next, ask for the first small step.
+1. Decide which device it has to reach first. On a phone, the app has to be installed there.
+2. Agree on the package: `flutter_local_notifications` covers all five platforms. The plan stays on the device.
+3. Let me choose a wake-up time and switch it on. It's off until then. Add a choice to hide the details on the lock screen.
+4. Prepare the coming mornings ahead of time, and prepare them again whenever the plan changes, because the app may be closed when the time comes.
 
-Done when: opening Home in the morning shows today's plan with reasons, and accepting it is still there after restarting the app.
+Done when: at the chosen time, with the app closed, the notification says where to start, and tapping it opens Home.
 
-After that: a notification at a chosen wake-up time (needs a new package), then running on a phone. Real habits, vision items and postponing come after.
+After that: real habits (inside systems), then vision items and postponing.
 
 ## End of every phase
 - Update README.md, docs/architecture.md (solid = built, dashed = planned) and docs/project-story.md.

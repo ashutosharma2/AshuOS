@@ -2,7 +2,7 @@
 
 Scenario, Obstacle, Action, Result, Troubleshooting. This is how AshuOS was planned and built, the decisions behind it, and what went wrong along the way. The detailed reasoning for each decision is in the [ADRs](adr/).
 
-**Status:** in progress. Phases A and B are built, and phase C has started: goals, milestones, projects, systems and tasks are real and saved on the device, with a history of what was finished. A plan for every morning is next.
+**Status:** in progress. Phases A and B are built, and phase C has started: goals, milestones, projects, systems and tasks are real and saved on the device, with a history of what was finished. Home now suggests what to do each day, with reasons. A wake-up notification is next.
 
 ---
 
@@ -73,11 +73,17 @@ Two constraints shape it:
 
 - The app waited to be opened. It should come to me in the morning with what to do that day, so the daily plan and one morning notification moved ahead of habits, stats and the grid.
 
+### 10. Made Home say what to do
+
+- Wrote plain rules that pick up to three things a day and say why ([ADR-008](adr/008-the-morning-plan.md)). I accept or skip each one.
+- Kept one place for a goal that's been quiet, so deadlines can't take every day.
+- Made the day change by itself, also after the computer slept through midnight.
+
 ## R: Results
 
 - Goals and tasks are still there after a page reload in the browser. On macOS the saving code kept its records through three abrupt stops. The iOS simulator version builds.
 - Finishing, undoing, correcting and deleting leave the history right. Checked in the browser too, including data saved before the history existed.
-- 214 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, damaged files, and the history. After each step the new code is broken on purpose to check the tests: twelve breaks for saving, fourteen for the history and fourteen for projects and systems were all caught.
+- 246 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, damaged files, and the history. After each step the new code is broken on purpose to check the tests: twelve breaks for saving, fourteen for the history, fourteen for projects and systems, and eighteen for the morning plan were all caught.
 - Not checked yet: running on an iPhone or its simulator, Android, and Windows.
 
 ## T: Troubleshooting

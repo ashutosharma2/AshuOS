@@ -38,11 +38,11 @@ Work in order. A phase starts when the one before it works and is tested.
 - [ ] Vision items
 - [ ] Goals: importance. Milestones: target dates and their own order
 - [ ] Tasks: postpone, cancel, deadlines, and which must come first
-- [ ] Refresh Today when the app stays open past midnight
+- [x] Refresh Today when the app stays open past midnight
 
 ## D Daily planner (moved ahead of the rest of C)
-- [ ] The morning plan: up to three tasks for today, why each one, and a tap to accept, swap or skip
-- [ ] When a goal has no task to do next, ask for the first small step
+- [x] The morning plan: up to three suggestions for today, why each one, and a tap to accept or skip (ADR-008)
+- [x] When a goal has no task to do next, ask for the first small step
 - [ ] A notification at a chosen wake-up time with today's plan. Off until switched on, and it can hide details on the lock screen
 - [ ] Running on a phone, so the notification reaches me there
 - [ ] Later: read the calendar, with permission, so the plan fits the day
