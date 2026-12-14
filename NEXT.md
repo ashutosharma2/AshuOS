@@ -1,15 +1,15 @@
 # Next: one task
 
-**Phase D, step 2: the wake-up notification**
+**Phase D, step 3: a real morning on a real iPhone**
 
-Home now says what to do today, but only when it's opened. One notification at a chosen time should bring it.
+The notification is built and its rules are tested, but nobody has seen it arrive. The app has never run on an iPhone.
 
-1. Decide which device it has to reach first. On a phone, the app has to be installed there.
-2. Agree on the package: `flutter_local_notifications` covers all five platforms. The plan stays on the device.
-3. Let me choose a wake-up time and switch it on. It's off until then. Add a choice to hide the details on the lock screen.
-4. Prepare the coming mornings ahead of time, and prepare them again whenever the plan changes, because the app may be closed when the time comes.
+1. Install it: [Put AshuOS on an iPhone](docs/install-on-iphone.md).
+2. Look at every screen on the phone. Check the notch, the keyboard over forms, and text size.
+3. Switch on the morning notification and try it with the phone locked.
+4. Add real goals and tasks on the phone, and see what arrives the next morning.
 
-Done when: at the chosen time, with the app closed, the notification says where to start, and tapping it opens Home.
+Done when: the phone shows the right thing to start with in the morning, with the app closed, and tapping it opens Home.
 
 After that: real habits (inside systems), then vision items and postponing.
 

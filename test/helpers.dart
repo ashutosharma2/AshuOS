@@ -12,6 +12,8 @@ import 'package:ashuos/features/goals/domain/goal.dart';
 import 'package:ashuos/features/history/data/history_store.dart';
 import 'package:ashuos/features/tasks/data/task_record.dart';
 import 'package:ashuos/features/tasks/domain/task.dart';
+import 'package:ashuos/features/wake_up/domain/wake_up.dart';
+import 'package:ashuos/features/wake_up/presentation/wake_up_providers.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -20,6 +22,47 @@ import 'package:material_ui/material_ui.dart';
 import 'package:sembast/sembast_memory.dart' hide Finder;
 
 import 'fixtures.dart';
+
+/// Stands in for the device's notifications, and remembers what it was told.
+class FakeAlerts implements DeviceAlerts {
+  FakeAlerts({this.isSupported = true, this.allowed = true});
+
+  @override
+  bool isSupported;
+  bool allowed;
+
+  /// What the person answers when asked.
+  bool answer = true;
+  bool broken = false;
+
+  int timesAsked = 0;
+  int timesPrepared = 0;
+  int timesOpenedSettings = 0;
+  List<WakeUpMessage> prepared = [];
+  List<WakeUpMessage> triedOut = [];
+
+  @override
+  Future<bool> isAllowed() async => allowed;
+
+  @override
+  Future<bool> askPermission() async {
+    timesAsked++;
+    return allowed = answer;
+  }
+
+  @override
+  Future<void> openSettings() async => timesOpenedSettings++;
+
+  @override
+  Future<void> prepare(List<WakeUpMessage> messages) async {
+    if (broken) throw StateError('no room');
+    timesPrepared++;
+    prepared = messages;
+  }
+
+  @override
+  Future<void> tryOut(WakeUpMessage message) async => triedOut.add(message);
+}
 
 /// A database that lives only as long as the test.
 Future<Database> memoryDatabase({
@@ -63,6 +106,7 @@ Future<Database> pumpApp(
   Database? database,
   Future<Database> Function()? openDatabase,
   DateTime Function()? clock,
+  FakeAlerts? alerts,
   List<Override> overrides = const [],
 }) async {
   final saved =
@@ -85,6 +129,7 @@ Future<Database> pumpApp(
         ...overrides,
         databaseProvider.overrideWith((ref) => openDatabase?.call() ?? saved),
         clockProvider.overrideWithValue(clock ?? () => testNow),
+        deviceAlertsProvider.overrideWithValue(alerts ?? FakeAlerts()),
       ],
       child: const AshuApp(),
     ),
@@ -101,7 +146,11 @@ Future<void> pumpAppOnce(
   await tester.pumpWidget(
     ProviderScope(
       retry: (_, _) => null,
-      overrides: [...overrides, clockProvider.overrideWithValue(() => testNow)],
+      overrides: [
+        ...overrides,
+        clockProvider.overrideWithValue(() => testNow),
+        deviceAlertsProvider.overrideWithValue(FakeAlerts()),
+      ],
       child: const AshuApp(),
     ),
   );
