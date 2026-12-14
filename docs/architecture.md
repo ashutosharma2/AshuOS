@@ -14,6 +14,7 @@
 2. [The chain](#2-the-chain)
 3. [Data flow](#3-data-flow)
 4. [The morning plan](#4-the-morning-plan)
+5. [A plan for a goal](#5-a-plan-for-a-goal)
 
 ---
 
@@ -94,4 +95,18 @@ flowchart LR
 
     class Calendar planned
     classDef planned stroke-dasharray: 5 5
+```
+
+## 5. A plan for a goal
+
+The only part of AshuOS that uses the internet ([ADR-010](adr/010-plans-for-goals.md)).
+
+```mermaid
+flowchart LR
+    Goal["A new goal"] -- "title, reason, area" --> AI(["AI service"])
+    Key["My key<br/>(Keychain)"] --> AI
+    AI --> Check["Check the answer"]
+    Check -- "makes sense" --> Choose["I choose what to keep"]
+    Check -- "does not" --> Again["Say so, and offer to try again"]
+    Choose -- "all together" --> Saved[("Milestones, a system,<br/>first tasks")]
 ```

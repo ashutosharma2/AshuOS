@@ -100,6 +100,7 @@ void main() {
           AppRoutes.tasks,
           AppRoutes.history,
           AppRoutes.wakeUp,
+          AppRoutes.planner,
           AppRoutes.effort('blog'),
           AppRoutes.effort('practice'),
           '/nowhere',

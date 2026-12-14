@@ -24,6 +24,7 @@ import '../../efforts/domain/effort.dart';
 import '../../efforts/presentation/effort_card.dart';
 import '../../efforts/presentation/effort_form.dart';
 import '../../efforts/presentation/effort_providers.dart';
+import '../../planner/presentation/plan_offer.dart';
 import '../../tasks/domain/task.dart';
 import '../../tasks/domain/task_lists.dart';
 import '../../tasks/presentation/task_form.dart';
@@ -175,6 +176,7 @@ class _Detail extends ConsumerWidget {
               ],
             ),
           ),
+        PlanOffer(goal),
         const SizedBox(height: AppSpacing.section),
         const AshuSectionHeader(title: 'Projects and systems'),
         // The open ones first.

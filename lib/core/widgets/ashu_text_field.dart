@@ -16,6 +16,7 @@ class AshuTextField extends StatelessWidget {
     this.onChanged,
     this.onSubmitted,
     this.autofocus = false,
+    this.isSecret = false,
     super.key,
   });
 
@@ -34,6 +35,9 @@ class AshuTextField extends StatelessWidget {
   final ValueChanged<String>? onSubmitted;
   final bool autofocus;
 
+  /// Hides what is typed, and keeps the keyboard from learning it.
+  final bool isSecret;
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -51,7 +55,12 @@ class AshuTextField extends StatelessWidget {
             onChanged: onChanged,
             onSubmitted: onSubmitted,
             autofocus: autofocus,
-            textCapitalization: TextCapitalization.sentences,
+            obscureText: isSecret,
+            autocorrect: !isSecret,
+            enableSuggestions: !isSecret,
+            textCapitalization: isSecret
+                ? TextCapitalization.none
+                : TextCapitalization.sentences,
             style: AppText.body,
             decoration: InputDecoration(
               hintText: hint,

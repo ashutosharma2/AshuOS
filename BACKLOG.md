@@ -43,6 +43,9 @@ Work in order. A phase starts when the one before it works and is tested.
 ## D Daily planner (moved ahead of the rest of C)
 - [x] The morning plan: up to three suggestions for today, why each one, and a tap to accept or skip (ADR-008)
 - [x] When a goal has no task to do next, ask for the first small step
+- [x] A suggested plan for each new goal: milestones, a system, first tasks (ADR-010)
+- [ ] Suggest the next tasks when a goal's first ones are done
+- [ ] Consider the target date in a plan (it would have to be sent)
 - [x] A notification at a chosen wake-up time with today's plan, on iPhone and Mac. Off until switched on, and it can hide details on the lock screen (ADR-009)
 - [ ] Running on a real iPhone, with the notification seen arriving
 - [ ] The same on Android and Windows

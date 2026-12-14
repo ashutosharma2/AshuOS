@@ -85,13 +85,19 @@ Two constraints shape it:
 - Prepared seven mornings ahead, each with that day's plan, and kept up to date as the plan changes.
 - Wrote down how to [put the app on an iPhone](install-on-iphone.md).
 
+### 12. Let a goal plan itself
+
+- A new goal gets milestones, a routine and its first tasks from an AI, and I choose what to keep ([ADR-010](adr/010-plans-for-goals.md)).
+- Tested the free AI on Apple devices first. It planned the wrong exam, so it lost.
+- Kept it private: my own key in the Keychain, and only the goal itself is sent.
+
 ## R: Results
 
 - Goals and tasks are still there after a page reload in the browser. On macOS the saving code kept its records through three abrupt stops. The iOS simulator version builds.
 - Finishing, undoing, correcting and deleting leave the history right. Checked in the browser too, including data saved before the history existed.
 - The real notification calls work on macOS: seven mornings prepared, replaced and cleared. On an iPhone 16, a test notification arrived.
 - Saving works on the iPhone: a test file was still right after closing and opening the app.
-- 278 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, damaged files, and the history. After each step the new code is broken on purpose to check the tests: twelve breaks for saving, fourteen for the history, fourteen for projects and systems, and eighteen for the morning plan were all caught. Of sixteen for the notification, two were missed at first and now have tests.
+- 313 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, damaged files, and the history. After each step the new code is broken on purpose to check the tests: twelve breaks for saving, fourteen for the history, fourteen for projects and systems, and eighteen for the morning plan were all caught. Of sixteen for the notification, two were missed at first, and one of sixteen for goal plans. All three now have tests.
 - The app is installed and opens on an iPhone 16. Its screens haven't been checked there, and no real morning has come yet.
 - Not checked yet: Android and Windows.
 

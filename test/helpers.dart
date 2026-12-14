@@ -10,6 +10,8 @@ import 'package:ashuos/features/efforts/domain/effort.dart';
 import 'package:ashuos/features/goals/data/goal_record.dart';
 import 'package:ashuos/features/goals/domain/goal.dart';
 import 'package:ashuos/features/history/data/history_store.dart';
+import 'package:ashuos/features/planner/domain/goal_plan.dart';
+import 'package:ashuos/features/planner/presentation/planner_providers.dart';
 import 'package:ashuos/features/tasks/data/task_record.dart';
 import 'package:ashuos/features/tasks/domain/task.dart';
 import 'package:ashuos/features/wake_up/domain/wake_up.dart';
@@ -64,6 +66,39 @@ class FakeAlerts implements DeviceAlerts {
   Future<void> tryOut(WakeUpMessage message) async => triedOut.add(message);
 }
 
+/// Stands in for the Keychain.
+class FakeVault implements KeyVault {
+  FakeVault({this.key, this.isSupported = true});
+
+  String? key;
+
+  @override
+  bool isSupported;
+
+  @override
+  Future<String?> read() async => key;
+
+  @override
+  Future<void> save(String key) async => this.key = key;
+
+  @override
+  Future<void> remove() async => key = null;
+}
+
+/// Stands in for the AI, and counts how often it is asked.
+class FakePlanner implements GoalPlanner {
+  FakePlanner([this.answer]);
+
+  Future<GoalPlan> Function(Goal goal)? answer;
+  final asked = <Goal>[];
+
+  @override
+  Future<GoalPlan> planFor(Goal goal) {
+    asked.add(goal);
+    return answer?.call(goal) ?? (throw StateError('not expected'));
+  }
+}
+
 /// A database that lives only as long as the test.
 Future<Database> memoryDatabase({
   List<Goal> goals = const [],
@@ -107,6 +142,8 @@ Future<Database> pumpApp(
   Future<Database> Function()? openDatabase,
   DateTime Function()? clock,
   FakeAlerts? alerts,
+  FakeVault? vault,
+  FakePlanner? planner,
   List<Override> overrides = const [],
 }) async {
   final saved =
@@ -130,6 +167,8 @@ Future<Database> pumpApp(
         databaseProvider.overrideWith((ref) => openDatabase?.call() ?? saved),
         clockProvider.overrideWithValue(clock ?? () => testNow),
         deviceAlertsProvider.overrideWithValue(alerts ?? FakeAlerts()),
+        keyVaultProvider.overrideWithValue(vault ?? FakeVault()),
+        goalPlannerProvider.overrideWithValue(planner ?? FakePlanner()),
       ],
       child: const AshuApp(),
     ),
@@ -150,6 +189,7 @@ Future<void> pumpAppOnce(
         ...overrides,
         clockProvider.overrideWithValue(() => testNow),
         deviceAlertsProvider.overrideWithValue(FakeAlerts()),
+        keyVaultProvider.overrideWithValue(FakeVault()),
       ],
       child: const AshuApp(),
     ),

@@ -1,15 +1,17 @@
 # Next: one task
 
-**Phase D, step 3: a real morning on a real iPhone**
+**Phase D, step 4: the first real plans**
 
-The app is installed and opens on an iPhone 16. A test notification arrived there on 2026-12-14. Its screens haven't been checked, and no real morning has come yet.
+AshuOS can now turn a goal into milestones, a system and first tasks. It has only been tested with a stand-in for the AI.
 
-1. ~~Install it: [Put AshuOS on an iPhone](docs/install-on-iphone.md).~~ Done. It has to be installed again every 7 days.
-2. Look at every screen on the phone. Check the notch, the keyboard over forms, and text size.
-3. ~~Turn on the morning notification from Home, and try it.~~ Done: it arrived.
-4. Add real goals and tasks on the phone, and see what arrives the next morning.
+1. Add a key on the iPhone, and make the first real plan.
+2. Judge it: what was kept, what was taken out, and what it cost.
+3. Improve the instructions where plans are vague, too much, or wrong.
+4. Suggest the next tasks once the first ones are done.
 
-Done when: the phone shows the right thing to start with in the morning, with the app closed, and tapping it opens Home.
+Also still open from step 3: look at every screen on the iPhone, and see a real morning there.
+
+Done when: three real goals have plans worth keeping.
 
 After that: real habits (inside systems), then vision items and postponing.
 

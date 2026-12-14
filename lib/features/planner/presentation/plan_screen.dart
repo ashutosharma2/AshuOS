@@ -1,0 +1,366 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../core/router/app_router.dart';
+import '../../../core/storage/app_database.dart';
+import '../../../core/theme/app_colors.dart';
+import '../../../core/theme/app_spacing.dart';
+import '../../../core/theme/app_typography.dart';
+import '../../../core/utils/moment.dart';
+import '../../../core/widgets/ashu_async.dart';
+import '../../../core/widgets/ashu_button.dart';
+import '../../../core/widgets/ashu_card.dart';
+import '../../../core/widgets/ashu_form.dart';
+import '../../../core/widgets/ashu_page.dart';
+import '../../../core/widgets/ashu_section_header.dart';
+import '../../../core/widgets/ashu_states.dart';
+import '../../../shared/utils/dates.dart';
+import '../../../shared/utils/day_text.dart';
+import '../../../shared/widgets/check_mark.dart';
+import '../../goals/domain/goal.dart';
+import '../../goals/presentation/goal_providers.dart';
+import '../../tasks/domain/duration_text.dart';
+import '../domain/goal_plan.dart';
+import 'planner_providers.dart';
+
+/// Makes a plan for a goal as soon as it opens, and lets the person choose
+/// what to keep.
+class PlanScreen extends ConsumerStatefulWidget {
+  const PlanScreen({required this.goalId, super.key});
+
+  final String goalId;
+
+  @override
+  ConsumerState<PlanScreen> createState() => _PlanScreenState();
+}
+
+class _PlanScreenState extends ConsumerState<PlanScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() async {
+      // A goal that cannot be read shows its own error below.
+      final goals = await ref
+          .read(goalsProvider.future)
+          .catchError((_) => const <Goal>[]);
+      if (!mounted || ref.read(goalPlanProvider(widget.goalId)) != null) return;
+      final goal = goals.where((g) => g.id == widget.goalId).firstOrNull;
+      if (goal != null) _ask(goal);
+    });
+  }
+
+  void _ask(Goal goal) =>
+      ref.read(goalPlanProvider(widget.goalId).notifier).ask(goal);
+
+  void _toGoal() => context.go(AppRoutes.goal(widget.goalId));
+
+  @override
+  Widget build(BuildContext context) {
+    final goals = ref.watch(goalsProvider);
+    final goal = goals.value?.where((g) => g.id == widget.goalId).firstOrNull;
+    final plan = ref.watch(goalPlanProvider(widget.goalId));
+
+    return AshuPage(
+      title: 'Your plan',
+      subtitle: goal?.title,
+      leading: AshuButton.quiet(
+        label: 'Goal',
+        icon: Icons.arrow_back,
+        onPressed: _toGoal,
+      ),
+      children: [
+        AshuAsync<List<Goal>>(
+          value: goals,
+          what: 'this goal',
+          onRetry: () {
+            reopenDatabase(ref);
+            ref.invalidate(goalsProvider);
+          },
+          builder: (_) {
+            if (goal == null) {
+              return const AshuEmptyState(
+                icon: Icons.flag_outlined,
+                title: 'This goal is not here',
+                message: 'It may have been removed. Go back to your goals.',
+              );
+            }
+            return switch (plan) {
+              AsyncData(:final value) => _Proposal(
+                value,
+                key: ObjectKey(value),
+                onAgain: () => _ask(goal),
+                onTurnDown: () {
+                  ref.read(goalPlanProvider(goal.id).notifier).turnDown();
+                  _toGoal();
+                },
+                onUse: (chosen) async {
+                  final used = await saveOrSay(
+                    context,
+                    ref.read(goalPlanProvider(goal.id).notifier).use(chosen),
+                  );
+                  if (used && mounted) _toGoal();
+                },
+              ),
+              AsyncError(:final error) => _Problem(
+                error is PlannerException
+                    ? error.problem
+                    : PlannerProblem.unexpected,
+                onRetry: () => _ask(goal),
+              ),
+              _ => const _Working(),
+            };
+          },
+        ),
+      ],
+    );
+  }
+}
+
+class _Working extends StatelessWidget {
+  const _Working();
+
+  @override
+  Widget build(BuildContext context) => const Column(
+    children: [
+      AshuLoadingState(label: 'Making your plan'),
+      Text(
+        'Making your plan. This can take up to a minute.',
+        style: AppText.secondary,
+        textAlign: TextAlign.center,
+      ),
+    ],
+  );
+}
+
+class _Problem extends StatelessWidget {
+  const _Problem(this.problem, {required this.onRetry});
+
+  final PlannerProblem problem;
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    final (title, message) = switch (problem) {
+      PlannerProblem.noKey => (
+        'Your key is missing',
+        'AshuOS needs your own key to make plans.',
+      ),
+      PlannerProblem.badKey => (
+        'Your key was not accepted',
+        'It may be mistyped, or switched off in your account.',
+      ),
+      PlannerProblem.noCredit => (
+        'Your AI account has no credit',
+        'Add some in the account your key belongs to, then try again.',
+      ),
+      PlannerProblem.busy => (
+        'The planner is busy',
+        'Your goal is saved. Try again in a minute.',
+      ),
+      PlannerProblem.offline => (
+        'No internet',
+        'Your goal is saved. Try again when you are online.',
+      ),
+      PlannerProblem.refused => (
+        'No plan for this goal',
+        'The planner declined this one. You can add the steps yourself.',
+      ),
+      PlannerProblem.unreadable || PlannerProblem.unexpected => (
+        'That plan did not work out',
+        'Your goal is saved. Try once more, or add the steps yourself.',
+      ),
+    };
+    final aboutKey =
+        problem == PlannerProblem.noKey || problem == PlannerProblem.badKey;
+    return AshuErrorState(
+      title: title,
+      message: message,
+      retryLabel: aboutKey ? 'Check the key' : 'Try again',
+      onRetry: aboutKey ? () => context.go(AppRoutes.planner) : onRetry,
+    );
+  }
+}
+
+class _Proposal extends ConsumerStatefulWidget {
+  const _Proposal(
+    this.plan, {
+    required this.onUse,
+    required this.onAgain,
+    required this.onTurnDown,
+    super.key,
+  });
+
+  final GoalPlan plan;
+  final Future<void> Function(GoalPlan chosen) onUse;
+  final VoidCallback onAgain;
+  final VoidCallback onTurnDown;
+
+  @override
+  ConsumerState<_Proposal> createState() => _ProposalState();
+}
+
+class _ProposalState extends ConsumerState<_Proposal> {
+  /// Everything is kept until it is taken out.
+  final _out = <Object>{};
+  bool _saving = false;
+
+  GoalPlan get _chosen => GoalPlan(
+    milestones: [
+      for (final milestone in widget.plan.milestones)
+        if (!_out.contains(milestone)) milestone,
+    ],
+    system: _out.contains(widget.plan.system) ? null : widget.plan.system,
+    tasks: [
+      for (final task in widget.plan.tasks)
+        if (!_out.contains(task)) task,
+    ],
+  );
+
+  Future<void> _use() async {
+    setState(() => _saving = true);
+    await widget.onUse(_chosen);
+    if (mounted) setState(() => _saving = false);
+  }
+
+  Widget _row(Object item, String title, String detail) => _Choice(
+    title: title,
+    detail: detail,
+    kept: !_out.contains(item),
+    onChanged: (kept) =>
+        setState(() => kept ? _out.remove(item) : _out.add(item)),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final plan = widget.plan;
+    final now = ref.watch(momentProvider);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(
+          'Suggested by AI, so check it. Take out what does not fit. Nothing '
+          'is saved until you use it.',
+          style: AppText.secondary,
+        ),
+        for (final (title, rows) in [
+          (
+            'First tasks',
+            [
+              for (final task in plan.tasks)
+                _row(
+                  task,
+                  task.title,
+                  '${dayText(context, addDays(now, task.inDays), now)}, '
+                  '${durationText(task.minutes)}',
+                ),
+            ],
+          ),
+          if (plan.system case final system?)
+            ('System', [_row(system, system.title, system.rhythm)]),
+          (
+            'Milestones',
+            [
+              for (final milestone in plan.milestones)
+                _row(
+                  milestone,
+                  milestone.title,
+                  'Done when: ${milestone.doneWhen}',
+                ),
+            ],
+          ),
+        ]) ...[
+          const SizedBox(height: AppSpacing.section),
+          AshuSectionHeader(title: title),
+          AshuCard(
+            padding: EdgeInsets.zero,
+            child: Column(
+              children: [
+                for (final (i, row) in rows.indexed) ...[
+                  if (i > 0)
+                    const Divider(height: 1, color: AppColors.borderSubtle),
+                  row,
+                ],
+              ],
+            ),
+          ),
+        ],
+        const SizedBox(height: AppSpacing.section),
+        Wrap(
+          spacing: AppSpacing.small,
+          runSpacing: AppSpacing.small,
+          children: [
+            AshuButton.primary(
+              label: 'Use this plan',
+              busy: _saving,
+              onPressed: _chosen.isEmpty ? null : _use,
+            ),
+            AshuButton.secondary(
+              label: 'Make another',
+              onPressed: _saving ? null : widget.onAgain,
+            ),
+            AshuButton.quiet(
+              label: 'No thanks',
+              onPressed: _saving ? null : widget.onTurnDown,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// One part of the plan, kept or taken out with a tap.
+class _Choice extends StatelessWidget {
+  const _Choice({
+    required this.title,
+    required this.detail,
+    required this.kept,
+    required this.onChanged,
+  });
+
+  final String title;
+  final String detail;
+  final bool kept;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    checked: kept,
+    label: '$title. $detail',
+    onTap: () => onChanged(!kept),
+    excludeSemantics: true,
+    child: InkWell(
+      onTap: () => onChanged(!kept),
+      child: Padding(
+        padding: const EdgeInsets.all(AppSpacing.small),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CheckMark(done: kept),
+            const SizedBox(width: AppSpacing.standard),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    title,
+                    style: AppText.label.copyWith(
+                      color: kept
+                          ? AppColors.textPrimary
+                          : AppColors.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 2),
+                  Text(detail, style: AppText.secondary),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
