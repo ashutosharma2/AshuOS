@@ -1,23 +1,25 @@
 # Put AshuOS on an iPhone
 
-You need the Mac with this project, an iPhone, a cable and an Apple account. A free account is enough.
+You need the Mac with this project, an iPhone and an Apple account. A free account is enough.
 
 ## The first time
 
-1. **Connect the iPhone** to the Mac with the cable. Unlock it and tap **Trust**.
-2. **Add your Apple account to Xcode:** open Xcode, then Settings, then Accounts, and sign in.
-3. **Choose who signs the app:**
-   ```sh
-   open ios/Runner.xcworkspace
+1. **Pair the iPhone with the Mac.**
+   - **With iOS 27 or later, no cable is needed.** Put both on the same Wi-Fi. In Xcode, open the Xcode menu, then Open Developer Tool, then Device Hub. Click **+**, choose **Pair Nearby Device…** and follow the steps.
+   - **With an older version,** connect a cable once, unlock the iPhone and tap **Trust**. After that, Wi-Fi works.
+2. **Switch on Developer Mode** on the iPhone: Settings, then Privacy & Security, then Developer Mode. The iPhone restarts. If the option isn't there, start pairing first.
+3. **Add your Apple account to Xcode:** open Xcode, then Settings, then Accounts, and sign in.
+4. **Say who signs the app.** Create the file `ios/Flutter/Signing.xcconfig` with one line, using your own team's ID:
    ```
-   In Xcode, select **Runner** on the left, then the **Runner** target, then **Signing & Capabilities**. Under **Team**, choose your name with "Personal Team".
-4. **Switch on Developer Mode** on the iPhone: Settings, then Privacy & Security, then Developer Mode. The iPhone restarts. If the option isn't there, connect the iPhone with Xcode open and look again.
+   DEVELOPMENT_TEAM=XXXXXXXXXX
+   ```
+   The ID belongs to your Apple account, so Git ignores this file. Don't choose the team in Xcode instead: that writes the ID into a file that gets published.
 5. **Install the app:**
    ```sh
    flutter run --release
    ```
-   Choose the iPhone if it asks.
-6. **If the iPhone says the developer isn't trusted:** Settings, then General, then VPN & Device Management. Tap your account, then **Trust**. Run step 5 again.
+   Choose the iPhone if it asks. The first time also registers the iPhone with your account.
+6. **Trust yourself as the developer.** The first time, the app is installed but won't open. The iPhone says its device management settings don't allow apps from this developer. That's normal. On the iPhone: Settings, then General, then VPN & Device Management. Tap your account, then **Trust**. It needs the internet.
 
 `--release` matters. The normal test version only opens while the Mac runs it, so it can't be opened from the home screen.
 
@@ -25,10 +27,14 @@ You need the Mac with this project, an iPhone, a cable and an Apple account. A f
 
 In AshuOS on the iPhone: Profile, then Morning notification. Switch it on, allow notifications, and choose a time. "Try it in 10 seconds" shows what it looks like.
 
+## Every 7 days
+
+An app signed with a free account stops opening after 7 days. With the iPhone on the same Wi-Fi, run step 5 again. Don't delete the app first: deleting it deletes what's saved in it.
+
 ## Good to know
 
-- **Every 7 days** an app signed with a free account stops opening. Connect the iPhone and run step 5 again. Don't delete the app first: deleting it deletes what's saved in it.
+- **This worked** on 2026-12-14 with Xcode 27.2, an iPhone 16 and iOS 27.2.1, over Wi-Fi.
 - **The iPhone starts empty.** What you saved on the Mac or in a browser stays there until syncing is built (phase K).
-- Xcode writes your team's ID into `ios/Runner.xcodeproj/project.pbxproj`. Don't commit that change: this repository is public.
+- **If it fails with "Your team has no devices",** you ran `flutter build ios`. Use `flutter run --release`, which registers the iPhone.
 
-The 7-day limit is from [Apple's comparison of accounts](https://developer.apple.com/support/compare-memberships/). The steps follow [Flutter's iOS setup](https://docs.flutter.dev/platform-integration/ios/setup). They haven't been tried with this app yet.
+The 7-day limit is from [Apple's comparison of accounts](https://developer.apple.com/support/compare-memberships/), and pairing without a cable from [Apple's guide to Device Hub](https://developer.apple.com/documentation/xcode/managing-your-simulated-and-physical-devices-in-device-hub).

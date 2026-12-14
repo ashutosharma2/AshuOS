@@ -46,3 +46,6 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Who signs the iPhone app. It names an Apple account, so it stays on this Mac.
+/ios/Flutter/Signing.xcconfig
