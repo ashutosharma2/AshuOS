@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:ashuos/core/router/app_router.dart';
 import 'package:ashuos/core/router/destinations.dart';
+import 'package:ashuos/core/utils/check_text.dart';
 import 'package:ashuos/features/efforts/data/local_effort_repository.dart';
 import 'package:ashuos/features/efforts/domain/effort.dart';
 import 'package:ashuos/features/goals/data/local_goal_repository.dart';
@@ -121,11 +122,6 @@ void main() {
             {'title': '  ', 'done_when': 'x'},
           ],
         ),
-        answer(
-          milestones: [
-            {'title': 'x' * 121, 'done_when': 'x'},
-          ],
-        ),
         answer(system: 'none'),
         answer(tasks: <Object>[]),
         answer(tasks: task('Read', '30', 0)),
@@ -136,6 +132,31 @@ void main() {
         expect(readPlan(bad), isNull, reason: '$bad');
       }
     });
+  });
+
+  test('a long text is shortened, never a reason to lose the plan', () {
+    // A real answer had a first task like this one.
+    const long =
+        'Find the official exam guide on the AWS site, read the four domains, '
+        'and copy the Cloud Concepts topics into a study note for later use';
+    expect(long.length, greaterThan(120));
+    final plan = readPlan(
+      answer(
+        tasks: [
+          {'title': long, 'minutes': 30, 'days_from_now': 0},
+        ],
+        milestones: [
+          {'title': 'x' * 300, 'done_when': 'y ' * 900},
+        ],
+      ),
+    )!;
+    final title = plan.tasks.single.title;
+    expect(title, startsWith('Find the official exam guide'));
+    expect(title, endsWith('…'));
+    expect(title, isNot(contains(' …')));
+    expect(titleProblem(title), isNull);
+    expect(titleProblem(plan.milestones.single.title), isNull);
+    expect(noteProblem(plan.milestones.single.doneWhen), isNull);
   });
 
   test('a used plan links everything to the goal', () {
@@ -264,11 +285,16 @@ void main() {
       });
     }
 
-    test('an error never holds the key or the goal', () {
-      expect(
-        '${const PlannerException(PlannerProblem.badKey)}',
-        'PlannerException: badKey',
-      );
+    test('an error says what happened, without the key or the goal', () async {
+      try {
+        await ApiPlanner(
+          FakeVault(key: testKey),
+          post: Wire(400, '{"error": "$testKey Pass the exam"}').post,
+        ).planFor(secret);
+        fail('A plan came back.');
+      } on PlannerException catch (error) {
+        expect('$error', 'PlannerException: unexpected 400');
+      }
     });
   });
 
@@ -454,6 +480,22 @@ void main() {
     planner.answer = (_) async => testPlan;
     await tap(tester, find.text('Try again'));
     expect(find.text('Use this plan'), findsOneWidget);
+  });
+
+  testWidgets('a problem nobody expected shows its code', (tester) async {
+    await pumpApp(
+      tester,
+      size: tall,
+      vault: FakeVault(key: testKey),
+      planner: FakePlanner(
+        (_) async => throw const PlannerException(
+          PlannerProblem.unexpected,
+          status: 400,
+        ),
+      ),
+    );
+    await go(tester, AppRoutes.goalPlan('trek'));
+    expect(find.textContaining('Code: unexpected 400.'), findsOneWidget);
   });
 
   testWidgets('a key that is not accepted leads to the key', (tester) async {

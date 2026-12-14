@@ -18,3 +18,11 @@ String? noteProblem(String value) =>
 String? _lengthProblem(String text, int limit) => text.length > limit
     ? 'That is ${text.length} characters. Shorten it to $limit.'
     : null;
+
+/// Cuts [text] at a word so it fits [limit], and shows that it was cut.
+String shorten(String text, int limit) {
+  if (text.length <= limit) return text;
+  final cut = text.substring(0, limit - 1);
+  final space = cut.lastIndexOf(' ');
+  return '${(space > 0 ? cut.substring(0, space) : cut).trimRight()}…';
+}

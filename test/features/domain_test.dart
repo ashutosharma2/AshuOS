@@ -77,6 +77,13 @@ void main() {
       );
     });
 
+    test('a long text is cut at a word', () {
+      expect(shorten('Swim', 10), 'Swim');
+      expect(shorten('Swim ten laps', 13), 'Swim ten laps');
+      expect(shorten('Swim ten laps', 12), 'Swim ten…');
+      expect(shorten('Swimming', 5), 'Swim…', reason: 'one word only');
+    });
+
     test('a note can be empty', () {
       expect(noteProblem(''), isNull);
       expect(noteProblem('a' * 1001), contains('Shorten it to 1000'));

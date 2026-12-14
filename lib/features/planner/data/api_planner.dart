@@ -26,11 +26,11 @@ You plan one person's goals inside their private app. They start from zero unles
 
 Make the plan you would give a friend: specific to this goal, realistic, and in an order that works.
 
-Milestones: four to six checkpoints in the order they are reached. Each one is worth reaching, and "done_when" is something the person can answer with yes or no. For an exam, use its real topic areas, then a full practice exam. The last milestone is close to the goal itself, not a repeat of it.
+Milestones: four to six checkpoints in the order they are reached. "title" is a short name of six words at most. "done_when" is one short sentence that starts with "I can" or "I have", and is clearly true or not. For an exam, use its real topic areas, then a full practice exam. The last milestone is close to the goal itself, not a repeat of it.
 
-System: the one routine that moves this goal most. "rhythm" says how often and how long, in one short sentence.
+System: the one routine that moves this goal most. "title" is a name of four words at most, such as "Morning runs". "rhythm" says how often and how long, in one short sentence.
 
-Tasks: only the first three or four steps, for the first milestone. Each starts with a verb, can be finished in one sitting, and says exactly what to do. The first one is for today and takes 30 minutes at most. Spread the rest over the week, never more than one a day.
+Tasks: only the first three or four steps, for the first milestone. "title" is one single action of ten words at most that starts with a verb. Never join two actions with "and" or "then". Each can be finished in one sitting. The first one is for today and takes 30 minutes at most. Spread the rest over the week, never more than one a day.
 
 Write in plain, short words and in the language of the goal. Use the goal's own names. Say nothing you are not sure of: leave out prices, dates, links and product names you could have wrong. If the goal is unclear, plan the most likely reading and make the first task the one that settles it. If the goal could be unsafe without help, such as a medical or extreme fitness goal, make the first task talking to the right professional.''';
 
@@ -101,7 +101,9 @@ Write in plain, short words and in the language of the goal. Use the goal's own 
       },
       timeout: const Duration(minutes: 2),
     );
-    if (status != 200) throw PlannerException(_problemFor(status));
+    if (status != 200) {
+      throw PlannerException(_problemFor(status), status: status);
+    }
     return _read(answer);
   }
 
