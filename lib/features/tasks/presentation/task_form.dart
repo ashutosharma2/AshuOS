@@ -13,21 +13,27 @@ import '../../../core/widgets/ashu_text_field.dart';
 import '../../../shared/models/life_area.dart';
 import '../../../shared/utils/dates.dart';
 import '../../../shared/utils/new_id.dart';
+import '../../efforts/domain/effort.dart';
+import '../../efforts/presentation/effort_providers.dart';
 import '../../goals/domain/goal.dart';
 import '../../goals/presentation/goal_providers.dart';
 import '../domain/duration_text.dart';
 import '../domain/task.dart';
 import 'task_providers.dart';
 
-/// Opens the form for a new task, already linked to [goal] and planned for
-/// [day] when those are given.
-Future<void> addTask(BuildContext context, {Goal? goal, DateTime? day}) =>
-    showAshuSheet<void>(
-      context,
-      title: 'New task',
-      isForm: true,
-      builder: (_) => _TaskForm(goal: goal, day: day),
-    );
+/// Opens the form for a new task, already linked to [goal] or [effort] and
+/// planned for [day] when those are given.
+Future<void> addTask(
+  BuildContext context, {
+  Goal? goal,
+  Effort? effort,
+  DateTime? day,
+}) => showAshuSheet<void>(
+  context,
+  title: 'New task',
+  isForm: true,
+  builder: (_) => _TaskForm(goal: goal, effort: effort, day: day),
+);
 
 Future<void> editTask(BuildContext context, Task task) => showAshuSheet<void>(
   context,
@@ -37,10 +43,11 @@ Future<void> editTask(BuildContext context, Task task) => showAshuSheet<void>(
 );
 
 class _TaskForm extends ConsumerStatefulWidget {
-  const _TaskForm({this.task, this.goal, this.day});
+  const _TaskForm({this.task, this.goal, this.effort, this.day});
 
   final Task? task;
   final Goal? goal;
+  final Effort? effort;
   final DateTime? day;
 
   @override
@@ -52,9 +59,12 @@ class _TaskFormState extends ConsumerState<_TaskForm>
   late final _title = TextEditingController(text: widget.task?.title);
   late DateTime? _day = widget.task?.day ?? widget.day;
   late int? _minutes = widget.task?.minutes;
-  late String? _goalId = widget.task?.goalId ?? widget.goal?.id;
+  late String? _goalId =
+      widget.task?.goalId ?? widget.effort?.goalId ?? widget.goal?.id;
   late String? _milestoneId = widget.task?.milestoneId;
-  late LifeArea? _area = widget.task?.area ?? widget.goal?.area;
+  late String? _effortId = widget.task?.effortId ?? widget.effort?.id;
+  late LifeArea? _area =
+      widget.task?.area ?? widget.effort?.area ?? widget.goal?.area;
   late bool _isPriority = widget.task?.isPriority ?? false;
   String? _titleError;
 
@@ -70,7 +80,16 @@ class _TaskFormState extends ConsumerState<_TaskForm>
     _area = goal?.area ?? _area;
   });
 
-  void _save(Goal? goal) {
+  /// A task has the same goal as its project or system (ADR-007).
+  void _chooseEffort(Effort? effort) => setState(() {
+    _effortId = effort?.id;
+    if (effort == null) return;
+    if (_goalId != effort.goalId) _milestoneId = null;
+    _goalId = effort.goalId;
+    _area = effort.area;
+  });
+
+  void _save() {
     final problem = titleProblem(_title.text);
     setState(() => _titleError = problem);
     if (problem != null) return;
@@ -84,8 +103,9 @@ class _TaskFormState extends ConsumerState<_TaskForm>
               id: old?.id ?? newId(),
               title: _title.text.trim(),
               area: _area,
-              goalId: goal?.id,
-              milestoneId: goal?.milestone(_milestoneId)?.id,
+              goalId: _goalId,
+              milestoneId: _milestoneId,
+              effortId: _effortId,
               day: _day,
               minutes: _minutes,
               isPriority: _isPriority,
@@ -116,6 +136,8 @@ class _TaskFormState extends ConsumerState<_TaskForm>
   Widget build(BuildContext context) {
     final goals = ref.watch(goalsProvider).value ?? const <Goal>[];
     final goal = goals.where((g) => g.id == _goalId).firstOrNull;
+    final efforts = ref.watch(effortsProvider).value ?? const <Effort>[];
+    final effort = efforts.where((e) => e.id == _effortId).firstOrNull;
     final task = widget.task;
     const gap = SizedBox(height: AppSpacing.standard);
 
@@ -127,7 +149,7 @@ class _TaskFormState extends ConsumerState<_TaskForm>
           controller: _title,
           error: _titleError,
           autofocus: task == null,
-          onSubmitted: (_) => _save(goal),
+          onSubmitted: (_) => _save(),
         ),
         gap,
         AshuDateField(
@@ -148,7 +170,29 @@ class _TaskFormState extends ConsumerState<_TaskForm>
           ],
           onChanged: (minutes) => setState(() => _minutes = minutes),
         ),
-        if (goals.isNotEmpty) ...[
+        if (efforts.isNotEmpty) ...[
+          gap,
+          AshuDropdown<String?>(
+            label: 'Project or system',
+            value: effort?.id,
+            options: [
+              (null, 'None'),
+              for (final e in efforts)
+                if (e.isOpen || e.id == _effortId) (e.id, e.title),
+            ],
+            onChanged: (id) =>
+                _chooseEffort(efforts.where((e) => e.id == id).firstOrNull),
+          ),
+        ],
+        if (effort != null) ...[
+          gap,
+          Text(
+            goal == null
+                ? 'This ${effort.kind.label.toLowerCase()} has no goal.'
+                : 'Goal: ${goal.title}',
+            style: AppText.secondary,
+          ),
+        ] else if (goals.isNotEmpty) ...[
           gap,
           AshuDropdown<String?>(
             label: 'Goal',
@@ -194,7 +238,7 @@ class _TaskFormState extends ConsumerState<_TaskForm>
         gap,
         AshuFormActions(
           saveLabel: task == null ? 'Add task' : 'Save',
-          onSave: () => _save(goal),
+          onSave: _save,
           saving: saving,
           failure: failure,
           deleteLabel: 'Delete task',

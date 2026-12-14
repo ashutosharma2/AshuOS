@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:ashuos/core/router/app_router.dart';
 import 'package:ashuos/core/router/destinations.dart';
+import 'package:ashuos/features/efforts/domain/effort.dart';
+import 'package:ashuos/features/efforts/presentation/effort_providers.dart';
 import 'package:ashuos/features/goals/domain/goal.dart';
 import 'package:ashuos/features/goals/presentation/goal_providers.dart';
 import 'package:ashuos/features/habits/domain/habit.dart';
@@ -24,6 +26,7 @@ class FakeLife
     implements
         GoalRepository,
         TaskRepository,
+        EffortRepository,
         HabitRepository,
         MemoryRepository,
         StatRepository {
@@ -47,6 +50,7 @@ class FakeLife
   List<Override> get overrides => [
     goalRepositoryProvider.overrideWith((ref) => this),
     taskRepositoryProvider.overrideWith((ref) => this),
+    effortRepositoryProvider.overrideWith((ref) => this),
     habitRepositoryProvider.overrideWithValue(this),
     memoryRepositoryProvider.overrideWithValue(this),
     statRepositoryProvider.overrideWithValue(this),

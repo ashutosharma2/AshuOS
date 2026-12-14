@@ -19,6 +19,8 @@ import '../../../core/widgets/ashu_section_header.dart';
 import '../../../core/widgets/ashu_states.dart';
 import '../../../shared/utils/day_text.dart';
 import '../../../shared/widgets/life_area_label.dart';
+import '../../efforts/domain/effort.dart';
+import '../../efforts/presentation/effort_providers.dart';
 import '../../goals/domain/goal.dart';
 import '../../goals/presentation/goal_providers.dart';
 import '../../tasks/domain/task.dart';
@@ -48,10 +50,13 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       onPressed: () => context.go(Destination.profile.path),
     ),
     children: [
-      AshuAsync<(List<DoneEntry>, (List<Task>, List<Goal>))>(
+      AshuAsync<(List<DoneEntry>, ((List<Task>, List<Goal>), List<Effort>))>(
         value: both(
           ref.watch(historyProvider),
-          both(ref.watch(tasksProvider), ref.watch(goalsProvider)),
+          both(
+            both(ref.watch(tasksProvider), ref.watch(goalsProvider)),
+            ref.watch(effortsProvider),
+          ),
         ),
         what: 'your history',
         onRetry: () {
@@ -59,16 +64,20 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
           ref
             ..invalidate(tasksProvider)
             ..invalidate(goalsProvider)
+            ..invalidate(effortsProvider)
             ..invalidate(historyProvider);
         },
         isEmpty: (found) => found.$1.isEmpty,
         empty: const AshuEmptyState(
           icon: Icons.history,
           title: 'Nothing finished yet',
-          message: 'Tasks, milestones and goals you finish will show here.',
+          message:
+              'Tasks, milestones, projects and goals you finish will show '
+              'here.',
         ),
         builder: (found) {
-          final (entries, (tasks, goals)) = found;
+          final (entries, ((tasks, goals), efforts)) = found;
+          final places = placesOf(tasks, goals, efforts);
           final days = byDay(entries);
           final now = ref.watch(clockProvider)();
           return Column(
@@ -83,7 +92,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
                       goal: goals
                           .where((goal) => goal.id == entry.goalId)
                           .firstOrNull,
-                      exists: stillThere(entry, tasks, goals),
+                      exists: places.contains(entry.key),
                       key: ValueKey(entry.key),
                     ),
                 ]),
@@ -163,6 +172,7 @@ class _EntryRow extends ConsumerWidget {
     final (icon, color) = switch (entry.kind) {
       DoneKind.task => (Icons.check, AppColors.accent),
       DoneKind.milestone => (Icons.signpost_outlined, AppColors.accent),
+      DoneKind.project => (Icons.task_alt, AppColors.accent),
       // Finishing a goal is the rare, big moment gold is kept for.
       DoneKind.goal => (Icons.flag, AppColors.gold),
     };

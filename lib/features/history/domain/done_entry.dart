@@ -1,5 +1,6 @@
 import '../../../shared/models/life_area.dart';
 import '../../../shared/utils/dates.dart';
+import '../../efforts/domain/effort.dart';
 import '../../goals/domain/goal.dart';
 import '../../tasks/domain/task.dart';
 
@@ -7,7 +8,8 @@ import '../../tasks/domain/task.dart';
 enum DoneKind {
   task('Task'),
   milestone('Milestone'),
-  goal('Goal');
+  goal('Goal'),
+  project('Project');
 
   const DoneKind(this.label);
 
@@ -28,7 +30,7 @@ class DoneEntry {
 
   final DoneKind kind;
 
-  /// The id of the task, milestone or goal.
+  /// The id of the task, milestone, goal or project.
   final String id;
   final String title;
 
@@ -91,15 +93,34 @@ Map<String, DoneEntry?> historyOfGoal(Goal goal) => {
     },
 };
 
-/// Whether the finished thing has not been deleted since.
-bool stillThere(DoneEntry entry, List<Task> tasks, List<Goal> goals) =>
-    switch (entry.kind) {
-      DoneKind.task => tasks.any((task) => task.id == entry.id),
-      DoneKind.goal => goals.any((goal) => goal.id == entry.id),
-      DoneKind.milestone => goals.any(
-        (goal) => goal.milestone(entry.id) != null,
+/// The history this project should have. A system never has any.
+Map<String, DoneEntry?> historyOfEffort(Effort effort) => switch (effort.kind) {
+  EffortKind.system => const {},
+  EffortKind.project => {
+    doneKey(DoneKind.project, effort.id): switch (effort.endedAt) {
+      null => null,
+      final at => DoneEntry(
+        kind: DoneKind.project,
+        id: effort.id,
+        title: effort.title,
+        at: at,
+        area: effort.area,
+        goalId: effort.goalId,
       ),
-    };
+    },
+  },
+};
+
+/// The places in the history of everything that has not been deleted.
+Set<String> placesOf(
+  List<Task> tasks,
+  List<Goal> goals,
+  List<Effort> efforts,
+) => {
+  for (final task in tasks) ...historyOfTask(task).keys,
+  for (final goal in goals) ...historyOfGoal(goal).keys,
+  for (final effort in efforts) ...historyOfEffort(effort).keys,
+};
 
 /// One day and what was finished on it.
 typedef DoneDay = ({DateTime day, List<DoneEntry> entries});

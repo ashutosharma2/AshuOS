@@ -5,6 +5,8 @@ import 'package:ashuos/core/router/app_router.dart';
 import 'package:ashuos/core/storage/app_database.dart';
 import 'package:ashuos/core/theme/app_theme.dart';
 import 'package:ashuos/core/utils/clock.dart';
+import 'package:ashuos/features/efforts/data/effort_record.dart';
+import 'package:ashuos/features/efforts/domain/effort.dart';
 import 'package:ashuos/features/goals/data/goal_record.dart';
 import 'package:ashuos/features/goals/domain/goal.dart';
 import 'package:ashuos/features/history/data/history_store.dart';
@@ -23,6 +25,7 @@ import 'fixtures.dart';
 Future<Database> memoryDatabase({
   List<Goal> goals = const [],
   List<Task> tasks = const [],
+  List<Effort> efforts = const [],
 }) async {
   // Its pauses never end while a test holds the clock still.
   disableSembastCooperator();
@@ -32,6 +35,11 @@ Future<Database> memoryDatabase({
   }
   for (final task in tasks) {
     await Stores.tasks.record(task.id).put(database, taskToRecord(task));
+  }
+  for (final effort in efforts) {
+    await Stores.efforts
+        .record(effort.id)
+        .put(database, effortToRecord(effort));
   }
   // Opening the real database does this too.
   await fillHistory(database);
@@ -46,17 +54,23 @@ Future<void> loadInter() async {
   await loader.load();
 }
 
-/// Starts the whole app at a given window size, with the invented goals and
-/// tasks saved unless another [database] is given.
+/// Starts the whole app at a given window size, with the invented goals,
+/// tasks, projects and systems saved unless another [database] is given.
 Future<Database> pumpApp(
   WidgetTester tester, {
   required Size size,
   double textScale = 1,
   Database? database,
+  Future<Database> Function()? openDatabase,
   List<Override> overrides = const [],
 }) async {
   final saved =
-      database ?? await memoryDatabase(goals: testGoals, tasks: testTasks);
+      database ??
+      await memoryDatabase(
+        goals: testGoals,
+        tasks: testTasks,
+        efforts: testEfforts,
+      );
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
@@ -68,7 +82,7 @@ Future<Database> pumpApp(
       retry: (_, _) => null,
       overrides: [
         ...overrides,
-        databaseProvider.overrideWith((ref) => saved),
+        databaseProvider.overrideWith((ref) => openDatabase?.call() ?? saved),
         clockProvider.overrideWithValue(() => testNow),
       ],
       child: const AshuApp(),
@@ -129,4 +143,27 @@ Future<void> go(WidgetTester tester, String path) async {
 Future<void> restart(WidgetTester tester, Database database) async {
   await tester.pumpWidget(const SizedBox());
   await pumpApp(tester, size: tall, database: database);
+}
+
+/// The text field with this label.
+Finder field(String label) => find.descendant(
+  of: find.byWidgetPredicate(
+    (widget) => widget is Semantics && widget.properties.label == label,
+  ),
+  matching: find.byType(TextField),
+);
+
+/// The list to choose from with this label.
+Finder dropdown(String label) => find.descendant(
+  of: find.byWidgetPredicate(
+    (widget) => widget is Semantics && widget.properties.label == label,
+  ),
+  matching: find.byWidgetPredicate(
+    (widget) => widget is DropdownButtonFormField,
+  ),
+);
+
+Future<void> choose(WidgetTester tester, String label, String option) async {
+  await tap(tester, dropdown(label));
+  await tap(tester, find.text(option).last);
 }

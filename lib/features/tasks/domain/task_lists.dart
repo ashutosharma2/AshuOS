@@ -67,11 +67,15 @@ List<Task> doneTasks(List<Task> tasks, {LifeArea? area}) => [
 ]..sort((a, b) => b.completedAt!.compareTo(a.completedAt!));
 
 /// One goal's tasks: those still to do, then the finished ones.
-List<Task> tasksOfGoal(List<Task> tasks, String goalId) {
-  final own = [
-    for (final task in tasks)
-      if (task.goalId == goalId) task,
-  ];
+List<Task> tasksOfGoal(List<Task> tasks, String goalId) =>
+    _openThenDone(tasks.where((task) => task.goalId == goalId));
+
+/// One project's or system's tasks: those still to do, then the finished ones.
+List<Task> tasksOfEffort(List<Task> tasks, String effortId) =>
+    _openThenDone(tasks.where((task) => task.effortId == effortId));
+
+List<Task> _openThenDone(Iterable<Task> tasks) {
+  final own = tasks.toList();
   return [...openTasks(own), ...doneTasks(own)];
 }
 

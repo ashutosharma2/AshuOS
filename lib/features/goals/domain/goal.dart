@@ -105,7 +105,7 @@ abstract interface class GoalRepository {
   /// link to any of its milestones that no longer exist.
   Future<void> save(Goal goal);
 
-  /// Removes the goal and its milestones. Its tasks stay, without a goal, and
-  /// the history keeps what was finished.
+  /// Removes the goal and its milestones. Its tasks, projects and systems stay,
+  /// without a goal, and the history keeps what was finished.
   Future<void> delete(String id);
 }

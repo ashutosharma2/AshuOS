@@ -20,7 +20,8 @@ void reopenDatabase(WidgetRef ref) {
   }
 }
 
-/// Raised by one whenever the shape of the saved records changes.
+/// Raised by one whenever saved records have to be converted. A new field that
+/// older records can do without needs no conversion.
 const databaseVersion = 1;
 
 /// Never throws saved data away. The default mode replaces a damaged database
@@ -31,6 +32,9 @@ final openMode = DatabaseMode.create;
 abstract final class Stores {
   static final goals = stringMapStoreFactory.store('goals');
   static final tasks = stringMapStoreFactory.store('tasks');
+
+  /// Projects and systems (ADR-007).
+  static final efforts = stringMapStoreFactory.store('efforts');
 
   /// What was finished, and when (ADR-006).
   static final history = stringMapStoreFactory.store('history');

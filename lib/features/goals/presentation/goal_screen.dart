@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/router/app_router.dart';
 import '../../../core/router/destinations.dart';
 import '../../../core/storage/app_database.dart';
 import '../../../core/theme/app_colors.dart';
@@ -19,6 +20,10 @@ import '../../../core/widgets/ashu_section_header.dart';
 import '../../../core/widgets/ashu_states.dart';
 import '../../../shared/widgets/life_area_label.dart';
 import '../../../shared/widgets/tick_row.dart';
+import '../../efforts/domain/effort.dart';
+import '../../efforts/presentation/effort_card.dart';
+import '../../efforts/presentation/effort_form.dart';
+import '../../efforts/presentation/effort_providers.dart';
 import '../../tasks/domain/task.dart';
 import '../../tasks/domain/task_lists.dart';
 import '../../tasks/presentation/task_form.dart';
@@ -29,7 +34,7 @@ import 'goal_form.dart';
 import 'goal_providers.dart';
 import 'milestone_form.dart';
 
-/// One goal, its milestones and its tasks.
+/// One goal, its milestones, its projects and systems, and its tasks.
 class GoalScreen extends ConsumerWidget {
   const GoalScreen({required this.goalId, super.key});
 
@@ -37,8 +42,11 @@ class GoalScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final value = both(ref.watch(goalsProvider), ref.watch(tasksProvider));
-    final goal = value.value?.$1.where((g) => g.id == goalId).firstOrNull;
+    final value = both(
+      both(ref.watch(goalsProvider), ref.watch(tasksProvider)),
+      ref.watch(effortsProvider),
+    );
+    final goal = value.value?.$1.$1.where((g) => g.id == goalId).firstOrNull;
     final why = goal?.why ?? '';
 
     return AshuPage(
@@ -62,14 +70,15 @@ class GoalScreen extends ConsumerWidget {
           ),
       ],
       children: [
-        AshuAsync<(List<Goal>, List<Task>)>(
+        AshuAsync<((List<Goal>, List<Task>), List<Effort>)>(
           value: value,
           what: 'this goal',
           onRetry: () {
             reopenDatabase(ref);
             ref
               ..invalidate(goalsProvider)
-              ..invalidate(tasksProvider);
+              ..invalidate(tasksProvider)
+              ..invalidate(effortsProvider);
           },
           builder: (found) => goal == null
               ? const AshuEmptyState(
@@ -77,7 +86,10 @@ class GoalScreen extends ConsumerWidget {
                   title: 'This goal is not here',
                   message: 'It may have been removed. Go back to your goals.',
                 )
-              : _Detail(goal, tasksOfGoal(found.$2, goal.id)),
+              : _Detail(goal, tasksOfGoal(found.$1.$2, goal.id), [
+                  for (final effort in found.$2)
+                    if (effort.goalId == goal.id) effort,
+                ]),
         ),
       ],
     );
@@ -85,10 +97,11 @@ class GoalScreen extends ConsumerWidget {
 }
 
 class _Detail extends ConsumerWidget {
-  const _Detail(this.goal, this.tasks);
+  const _Detail(this.goal, this.tasks, this.efforts);
 
   final Goal goal;
   final List<Task> tasks;
+  final List<Effort> efforts;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -163,6 +176,34 @@ class _Detail extends ConsumerWidget {
             ),
           ),
         const SizedBox(height: AppSpacing.section),
+        const AshuSectionHeader(title: 'Projects and systems'),
+        // The open ones first.
+        for (final open in [true, false])
+          for (final effort in efforts)
+            if (effort.isOpen == open)
+              EffortCard(effort, tasks: tasksOfEffort(tasks, effort.id)),
+        if (efforts.isEmpty)
+          const Text(
+            'A project has an end. A system keeps going.',
+            style: AppText.secondary,
+          ),
+        Wrap(
+          spacing: AppSpacing.compact,
+          children: [
+            for (final kind in EffortKind.values)
+              AshuButton.quiet(
+                label: 'Add ${kind.label.toLowerCase()}',
+                icon: Icons.add,
+                onPressed: () async {
+                  final id = await addEffort(context, kind, goal: goal);
+                  if (id != null && context.mounted) {
+                    context.go(AppRoutes.effort(id));
+                  }
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.section),
         AshuSectionHeader(
           title: 'Tasks',
           action: AshuButton.quiet(
@@ -176,7 +217,7 @@ class _Detail extends ConsumerWidget {
             style: AppText.secondary,
           )
         else
-          TaskList(tasks, insideGoal: true),
+          TaskList(tasks, inside: TaskPlace.goal),
         const SizedBox(height: AppSpacing.section),
         Align(
           alignment: AlignmentDirectional.centerStart,

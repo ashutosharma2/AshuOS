@@ -4,6 +4,7 @@ import 'package:sembast/sembast.dart';
 import '../../../core/storage/app_database.dart';
 import '../../../core/storage/record_dates.dart';
 import '../../../shared/models/life_area.dart';
+import '../../efforts/data/effort_record.dart';
 import '../../goals/data/goal_record.dart';
 import '../../tasks/data/task_record.dart';
 import '../domain/done_entry.dart';
@@ -55,11 +56,14 @@ Future<void> fillHistory(Database database) =>
     database.transaction((transaction) async {
       final goals = await Stores.goals.find(transaction);
       final tasks = await Stores.tasks.find(transaction);
+      final efforts = await Stores.efforts.find(transaction);
       await matchHistory(transaction, {
         for (final goal in goals)
           ...historyOfGoal(goalFromRecord(goal.key, goal.value)),
         for (final task in tasks)
           ...historyOfTask(taskFromRecord(task.key, task.value)),
+        for (final effort in efforts)
+          ...historyOfEffort(effortFromRecord(effort.key, effort.value)),
       });
     });
 

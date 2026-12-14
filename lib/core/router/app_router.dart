@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../features/design_gallery/presentation/design_gallery_screen.dart';
+import '../../features/efforts/presentation/effort_screen.dart';
 import '../../features/goals/presentation/goal_screen.dart';
 import '../../features/goals/presentation/goals_screen.dart';
 import '../../features/habits/presentation/habits_screen.dart';
@@ -24,6 +25,10 @@ abstract final class AppRoutes {
 
   static String goal(String id) =>
       '${Destination.goals.path}/${Uri.encodeComponent(id)}';
+
+  /// A project or a system.
+  static String effort(String id) =>
+      '${Destination.goals.path}/work/${Uri.encodeComponent(id)}';
 }
 
 final routerProvider = Provider<GoRouter>((ref) {
@@ -49,13 +54,22 @@ final routerProvider = Provider<GoRouter>((ref) {
                         path: 'tasks',
                         builder: (_, _) => const Scaffold(body: TasksScreen()),
                       ),
-                    if (item == Destination.goals)
+                    if (item == Destination.goals) ...[
+                      GoRoute(
+                        path: 'work/:id',
+                        builder: (_, state) => Scaffold(
+                          body: EffortScreen(
+                            effortId: state.pathParameters['id']!,
+                          ),
+                        ),
+                      ),
                       GoRoute(
                         path: ':id',
                         builder: (_, state) => Scaffold(
                           body: GoalScreen(goalId: state.pathParameters['id']!),
                         ),
                       ),
+                    ],
                     if (item == Destination.profile) ...[
                       GoRoute(
                         path: 'history',
