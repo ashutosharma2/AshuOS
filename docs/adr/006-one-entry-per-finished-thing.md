@@ -1,6 +1,6 @@
 # ADR-006: The history keeps one entry per finished thing
 
-- Status: Proposed
+- Status: Accepted
 - Date: 2026-12-13
 
 ## Scenario

@@ -12,6 +12,8 @@ import '../../../core/widgets/ashu_text_field.dart';
 import '../../../shared/models/life_area.dart';
 import '../../../shared/utils/dates.dart';
 import '../../../shared/utils/new_id.dart';
+import '../../efforts/domain/effort.dart';
+import '../../efforts/presentation/effort_providers.dart';
 import '../../tasks/presentation/task_providers.dart';
 import '../domain/goal.dart';
 import 'goal_providers.dart';
@@ -98,13 +100,21 @@ class _GoalFormState extends ConsumerState<_GoalForm>
     final tasks = (ref.read(tasksProvider).value ?? const [])
         .where((task) => task.goalId == goal.id)
         .length;
+    final efforts = [
+      for (final effort in ref.read(effortsProvider).value ?? const <Effort>[])
+        if (effort.goalId == goal.id) effort.kind,
+    ];
+    final staying = whatStays(
+      tasks: tasks,
+      projects: efforts.where((kind) => kind == EffortKind.project).length,
+      systems: efforts.where((kind) => kind == EffortKind.system).length,
+    );
     final sure = await showAshuConfirm(
       context,
       title: 'Delete this goal?',
       message: [
         '“${goal.title}” and its milestones will be gone for good.',
-        if (tasks == 1) 'Its task stays, without a goal.',
-        if (tasks > 1) 'Its $tasks tasks stay, without a goal.',
+        ?staying,
         if (goal.isDone || goal.doneCount > 0)
           'Your history keeps what you finished.',
       ].join(' '),
@@ -121,8 +131,10 @@ class _GoalFormState extends ConsumerState<_GoalForm>
 
   @override
   Widget build(BuildContext context) {
-    // Read while deleting, to say how many tasks stay.
-    ref.watch(tasksProvider);
+    // Read while deleting, to say what stays.
+    ref
+      ..watch(tasksProvider)
+      ..watch(effortsProvider);
     final goal = widget.goal;
     const gap = SizedBox(height: AppSpacing.standard);
 
@@ -175,4 +187,26 @@ class _GoalFormState extends ConsumerState<_GoalForm>
       ],
     );
   }
+}
+
+/// What is left behind when a goal is deleted, or null when nothing is.
+String? whatStays({
+  required int tasks,
+  required int projects,
+  required int systems,
+}) {
+  final parts = [
+    for (final (count, name) in [
+      (tasks, 'task'),
+      (projects, 'project'),
+      (systems, 'system'),
+    ])
+      if (count > 0) '$count $name${count == 1 ? '' : 's'}',
+  ];
+  if (parts.isEmpty) return null;
+  final list = parts.length == 1
+      ? parts.single
+      : '${parts.take(parts.length - 1).join(', ')} and ${parts.last}';
+  final stay = tasks + projects + systems == 1 ? 'stays' : 'stay';
+  return 'Its $list $stay, without a goal.';
 }

@@ -2,7 +2,7 @@
 
 Scenario, Obstacle, Action, Result, Troubleshooting. This is how AshuOS was planned and built, the decisions behind it, and what went wrong along the way. The detailed reasoning for each decision is in the [ADRs](adr/).
 
-**Status:** in progress. Phases A and B are built, and phase C has started: goals, milestones and tasks are real and saved on the device, with a history of what was finished. Projects and systems are next.
+**Status:** in progress. Phases A and B are built, and phase C has started: goals, milestones, projects, systems and tasks are real and saved on the device, with a history of what was finished. Home suggests what to do each day, with reasons, and one notification brings it each morning. Trying it on a real iPhone is next.
 
 ---
 
@@ -64,11 +64,33 @@ Two constraints shape it:
 - Filled in everything finished before the history existed.
 - Added a History screen, day by day, where a mistake can be taken out.
 
+### 8. Added projects and systems
+
+- Gave them one difference that matters: a project ends and a system doesn't ([ADR-007](adr/007-projects-and-systems.md)). Habits will sit inside systems.
+- Kept the links honest: a task in a project always has the project's goal.
+
+### 9. Changed the order of the plan
+
+- The app waited to be opened. It should come to me in the morning with what to do that day, so the daily plan and one morning notification moved ahead of habits, stats and the grid.
+
+### 10. Made Home say what to do
+
+- Wrote plain rules that pick up to three things a day and say why ([ADR-008](adr/008-the-morning-plan.md)). I accept or skip each one.
+- Kept one place for a goal that's been quiet, so deadlines can't take every day.
+- Made the day change by itself, also after the computer slept through midnight.
+
+### 11. Let it come to me in the morning
+
+- One notification a day at a time I choose, saying where to start ([ADR-009](adr/009-the-morning-notification.md)). The iPhone or Mac sends it with the app closed, and no server is involved.
+- Prepared seven mornings ahead, each with that day's plan, and kept up to date as the plan changes.
+- Wrote down how to [put the app on an iPhone](install-on-iphone.md).
+
 ## R: Results
 
 - Goals and tasks are still there after a page reload in the browser. On macOS the saving code kept its records through three abrupt stops. The iOS simulator version builds.
 - Finishing, undoing, correcting and deleting leave the history right. Checked in the browser too, including data saved before the history existed.
-- 184 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, damaged files, and the history. After each step the new code is broken on purpose to check the tests: twelve breaks for saving and fourteen for the history were all caught.
+- The real notification calls work on macOS: seven mornings prepared, replaced and cleared. No notification has been seen arriving yet.
+- 273 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, damaged files, and the history. After each step the new code is broken on purpose to check the tests: twelve breaks for saving, fourteen for the history, fourteen for projects and systems, and eighteen for the morning plan were all caught. Of sixteen for the notification, two were missed at first and now have tests.
 - Not checked yet: running on an iPhone or its simulator, Android, and Windows.
 
 ## T: Troubleshooting
@@ -77,4 +99,5 @@ Two constraints shape it:
 - **Small text was spaced too widely.** Text styles without a letter spacing inherited one. Fixed by setting it on every style.
 - **The outline of text fields was too faint.** A contrast test caught it before anyone saw it.
 - **A form left the navigation uncovered.** You could switch section with a half-filled form open. Found by looking at a picture of the form; a test now checks it.
+- **Editing a task could remove its goal.** It happened when the goals hadn't loaded. Found by rereading the form; a test now checks it.
 - **The iOS Simulator can't run here yet.** Xcode has the iOS tools but no simulator runtime. The app still builds for it.

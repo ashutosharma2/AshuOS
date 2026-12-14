@@ -4,27 +4,30 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
-import '../../../core/utils/clock.dart';
+import '../../../core/utils/moment.dart';
 import '../../../core/widgets/ashu_card.dart';
 import '../../../core/widgets/ashu_form.dart';
 import '../../../shared/utils/dates.dart';
 import '../../../shared/utils/day_text.dart';
 import '../../../shared/widgets/life_area_label.dart';
 import '../../../shared/widgets/tick_row.dart';
+import '../../efforts/presentation/effort_providers.dart';
 import '../../goals/presentation/goal_providers.dart';
 import '../domain/duration_text.dart';
 import '../domain/task.dart';
 import 'task_form.dart';
 import 'task_providers.dart';
 
+/// The page a list of tasks is on. The rows leave out what it already says.
+enum TaskPlace { anywhere, goal, effort }
+
 /// Tasks that can be ticked and opened.
 class TaskList extends ConsumerWidget {
-  const TaskList(this.tasks, {this.insideGoal = false, super.key});
+  const TaskList(this.tasks, {this.inside = TaskPlace.anywhere, super.key});
 
   final List<Task> tasks;
 
-  /// Whether the goal is already plain from the page around the list.
-  final bool insideGoal;
+  final TaskPlace inside;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) => AshuCard(
@@ -33,7 +36,7 @@ class TaskList extends ConsumerWidget {
       children: [
         for (final (i, task) in tasks.indexed) ...[
           if (i > 0) const Divider(height: 1, color: AppColors.borderSubtle),
-          _TaskRow(task, insideGoal: insideGoal, key: ValueKey(task.id)),
+          _TaskRow(task, inside: inside, key: ValueKey(task.id)),
         ],
       ],
     ),
@@ -41,22 +44,30 @@ class TaskList extends ConsumerWidget {
 }
 
 class _TaskRow extends ConsumerWidget {
-  const _TaskRow(this.task, {required this.insideGoal, super.key});
+  const _TaskRow(this.task, {required this.inside, super.key});
 
   final Task task;
-  final bool insideGoal;
+  final TaskPlace inside;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final now = ref.watch(clockProvider)();
+    final now = ref.watch(momentProvider);
     final goal = ref
         .watch(goalsProvider)
         .value
         ?.where((g) => g.id == task.goalId)
         .firstOrNull;
-    final link = insideGoal
-        ? goal?.milestone(task.milestoneId)?.title
-        : goal?.title;
+    final effort = ref
+        .watch(effortsProvider)
+        .value
+        ?.where((e) => e.id == task.effortId)
+        .firstOrNull;
+    final links = [
+      if (inside == TaskPlace.anywhere) ?goal?.title,
+      if (inside != TaskPlace.effort) ?effort?.title,
+      if (inside != TaskPlace.anywhere)
+        ?goal?.milestone(task.milestoneId)?.title,
+    ];
     final day = _dayNote(context, now);
     final minutes = task.minutes;
 
@@ -65,7 +76,7 @@ class _TaskRow extends ConsumerWidget {
       done: task.isDone,
       details: [
         ?task.area?.label,
-        ?link,
+        ...links,
         ?day,
         if (minutes != null) durationText(minutes),
       ],
@@ -92,14 +103,15 @@ class _TaskRow extends ConsumerWidget {
                     decorationColor: AppColors.textSecondary,
                   ),
                 ),
-                if (task.area != null || link != null || day != null) ...[
+                if (task.area != null || links.isNotEmpty || day != null) ...[
                   const SizedBox(height: AppSpacing.micro),
                   Wrap(
                     spacing: AppSpacing.small,
                     runSpacing: 2,
                     children: [
                       if (task.area != null) LifeAreaLabel(task.area!),
-                      if (link != null) Text(link, style: AppText.metadata),
+                      for (final link in links)
+                        Text(link, style: AppText.metadata),
                       if (day != null) Text(day, style: AppText.metadata),
                     ],
                   ),

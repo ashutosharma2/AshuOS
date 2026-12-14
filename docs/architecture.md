@@ -13,6 +13,7 @@
 1. [App structure](#1-app-structure)
 2. [The chain](#2-the-chain)
 3. [Data flow](#3-data-flow)
+4. [The morning plan](#4-the-morning-plan)
 
 ---
 
@@ -28,14 +29,14 @@ flowchart TB
     Tokens["Design tokens<br/>colours, text, spacing, breakpoints"] --> Theme
     Tokens --> Parts["Reusable parts"]
     Router --> Shell["Navigation shell"]
-    Shell --> Screens["Home, All tasks, Goals, Habits, Memories,<br/>Profile, History, Design system"]
+    Shell --> Screens["Home, All tasks, Goals, Projects and systems,<br/>Habits, Memories, Profile, History, Design system"]
     Parts --> Screens
     Clock["Clock (Riverpod)"] --> Screens
 ```
 
 ## 2. The chain
 
-The order comes from the product spec, and the links from [ADR-004](adr/004-how-goals-and-tasks-link.md). A task belongs to one goal at most. Finished milestones move a goal's progress; finished tasks don't.
+The order comes from the product spec, and the links from [ADR-004](adr/004-how-goals-and-tasks-link.md) and [ADR-007](adr/007-projects-and-systems.md). A task belongs to one goal at most, and to one project or system at most. Finished milestones move a goal's progress; finished tasks don't.
 
 ```mermaid
 flowchart LR
@@ -43,27 +44,28 @@ flowchart LR
     Goals --> Tasks
     Milestones -- "finished ones" --> Progress["Goal progress"]
     Vision["Vision items"] -.-> Goals
-    Goals -.-> Work["Projects and systems"] -.-> Tasks
+    Goals --> Work["Projects and systems"] --> Tasks
+    Work -.-> Habits
     Progress -.-> Reflection
     Reflection -. "adjust" .-> Goals
     Image["Vision Board image"] -. "inspiration only,<br/>never progress" .-> Vision
 
-    class Vision,Work,Reflection,Image planned
+    class Vision,Habits,Reflection,Image planned
     classDef planned stroke-dasharray: 5 5
 ```
 
 ## 3. Data flow
 
-Each screen asks a repository for its content. Goals and tasks are saved on the device ([ADR-005](adr/005-save-on-the-device.md)). Habits, memories and stats are still invented sample content, kept only while the app is open.
+Each screen asks a repository for its content. Goals, projects, systems and tasks are saved on the device ([ADR-005](adr/005-save-on-the-device.md)). Habits, memories and stats are still invented sample content, kept only while the app is open.
 
 Changes run one at a time, and a screen updates only after the change is saved.
 
-Finishing a task, milestone or goal saves one entry in the history, in the same step as the change ([ADR-006](adr/006-one-entry-per-finished-thing.md)). The activity grid, stats and recaps will all read that one list, so nothing is counted twice.
+Finishing a task, milestone, project or goal saves one entry in the history, in the same step as the change ([ADR-006](adr/006-one-entry-per-finished-thing.md)). The activity grid, stats and recaps will all read that one list, so nothing is counted twice.
 
 ```mermaid
 flowchart LR
     Screens --> Logic["App logic (Riverpod)"] --> Repos["Repositories"]
-    Repos -- "goals, tasks, history" --> Device[("Saved on the device<br/>(sembast)")]
+    Repos -- "goals, projects, systems,<br/>tasks, history" --> Device[("Saved on the device<br/>(sembast)")]
     Repos -- "habits, memories, stats" --> Sample["Sample content"]
     Repos -.-> Supabase[("Supabase, phase K")]
     Device -- "finished things" --> History
@@ -71,5 +73,25 @@ flowchart LR
     History -.-> Grid["Activity grid"] & Stats["Character stats"] & Recaps
 
     class Supabase,Grid,Stats,Recaps planned
+    classDef planned stroke-dasharray: 5 5
+```
+
+## 4. The morning plan
+
+Plain rules pick what to suggest ([ADR-008](adr/008-the-morning-plan.md)). Nothing is planned until a suggestion is accepted. The same rules write the morning notification ([ADR-009](adr/009-the-morning-notification.md)), which the iPhone or Mac sends with the app closed.
+
+```mermaid
+flowchart LR
+    Day["A new day, or the app<br/>comes to the front"] --> Rules
+    Records["Tasks, goals, projects,<br/>history"] --> Rules["Plan rules"]
+    Skips["Skipped today"] --> Rules
+    Rules --> Brief["The day in two lines"]
+    Rules --> Suggest["Up to three suggestions,<br/>with reasons"]
+    Suggest -- "add to today" --> Records
+    Suggest -- "not today" --> Skips
+    Rules -- "the next seven mornings" --> Notice["Morning notifications,<br/>kept by the device"]
+    Calendar["Calendar, with permission"] -.-> Rules
+
+    class Calendar planned
     classDef planned stroke-dasharray: 5 5
 ```

@@ -1,3 +1,4 @@
+import 'package:ashuos/features/efforts/domain/effort.dart';
 import 'package:ashuos/features/goals/domain/goal.dart';
 import 'package:ashuos/features/tasks/domain/task.dart';
 import 'package:ashuos/shared/models/life_area.dart';
@@ -59,12 +60,43 @@ final testGoals = [
   ),
 ];
 
+/// Invented projects and systems for tests.
+final testEfforts = [
+  Effort(
+    id: 'blog',
+    kind: EffortKind.project,
+    title: 'Start a reading blog',
+    note: 'Five posts online',
+    area: LifeArea.intellect,
+    goalId: 'read',
+    targetDate: DateTime(2026, 12, 20),
+    createdAt: DateTime(2026, 11, 4, 9),
+  ),
+  Effort(
+    id: 'practice',
+    kind: EffortKind.system,
+    title: 'Swimming practice',
+    area: LifeArea.physical,
+    goalId: 'swim',
+    createdAt: DateTime(2026, 11, 5, 9),
+  ),
+  Effort(
+    id: 'shelf',
+    kind: EffortKind.project,
+    title: 'Build a bookshelf',
+    area: LifeArea.creativity,
+    createdAt: DateTime(2026, 11, 6, 9),
+    endedAt: DateTime(2026, 11, 30, 16),
+  ),
+];
+
 Task testTask(
   String id, {
   String? title,
   LifeArea? area,
   String? goalId,
   String? milestoneId,
+  String? effortId,
   DateTime? day,
   int? minutes,
   bool isPriority = false,
@@ -76,6 +108,7 @@ Task testTask(
   area: area,
   goalId: goalId,
   milestoneId: milestoneId,
+  effortId: effortId,
   day: day,
   minutes: minutes,
   isPriority: isPriority,

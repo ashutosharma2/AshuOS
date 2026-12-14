@@ -2,7 +2,8 @@ import '../../../shared/models/life_area.dart';
 import '../../../shared/utils/dates.dart';
 
 /// Something to do. It belongs to one goal at most, and to one of that goal's
-/// milestones at most (ADR-004).
+/// milestones at most (ADR-004). It also belongs to one project or system at
+/// most, and then it has the same goal as that (ADR-007).
 class Task {
   const Task({
     required this.id,
@@ -11,6 +12,7 @@ class Task {
     this.area,
     this.goalId,
     this.milestoneId,
+    this.effortId,
     this.day,
     this.minutes,
     this.isPriority = false,
@@ -22,6 +24,9 @@ class Task {
   final LifeArea? area;
   final String? goalId;
   final String? milestoneId;
+
+  /// The project or system it is part of.
+  final String? effortId;
 
   /// The day it is planned for, without a time.
   final DateTime? day;
@@ -38,17 +43,23 @@ class Task {
       completedAt != null && dateOnly(completedAt!) == dateOnly(day);
 
   /// Finished at [at], or open again when that is null.
-  Task finished(DateTime? at) => Task(
+  Task finished(DateTime? at) => _copy(day, at);
+
+  /// Planned for [day].
+  Task plannedFor(DateTime day) => _copy(dateOnly(day), completedAt);
+
+  Task _copy(DateTime? day, DateTime? completedAt) => Task(
     id: id,
     title: title,
     area: area,
     goalId: goalId,
     milestoneId: milestoneId,
+    effortId: effortId,
     day: day,
     minutes: minutes,
     isPriority: isPriority,
     createdAt: createdAt,
-    completedAt: at,
+    completedAt: completedAt,
   );
 }
 

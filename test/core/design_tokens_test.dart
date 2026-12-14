@@ -47,6 +47,10 @@ void main() {
         greaterThanOrEqualTo(4.5),
       );
       expect(
+        contrast(AppColors.textSecondary, AppColors.accentBackground),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
         contrast(AppColors.accentForeground, AppColors.danger),
         greaterThanOrEqualTo(4.5),
       );

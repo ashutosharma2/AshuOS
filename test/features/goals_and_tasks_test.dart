@@ -15,28 +15,6 @@ import 'package:sembast/sembast.dart' show Database;
 import '../fixtures.dart';
 import '../helpers.dart';
 
-Finder field(String label) => find.descendant(
-  of: find.byWidgetPredicate(
-    (widget) => widget is Semantics && widget.properties.label == label,
-  ),
-  matching: find.byType(TextField),
-);
-
-Future<void> choose(WidgetTester tester, String label, String option) async {
-  await tap(
-    tester,
-    find.descendant(
-      of: find.byWidgetPredicate(
-        (widget) => widget is Semantics && widget.properties.label == label,
-      ),
-      matching: find.byWidgetPredicate(
-        (widget) => widget is DropdownButtonFormField,
-      ),
-    ),
-  );
-  await tap(tester, find.text(option).last);
-}
-
 Future<List<Task>> savedTasks(Database database) =>
     LocalTaskRepository(database).all();
 Future<List<Goal>> savedGoals(Database database) =>
@@ -262,7 +240,7 @@ void main() {
     await tap(tester, find.text('Edit goal'));
     await tap(tester, find.text('Delete goal'));
     expect(
-      find.textContaining('Its 2 tasks stay, without a goal.'),
+      find.textContaining('Its 2 tasks and 1 project stay, without a goal.'),
       findsOneWidget,
     );
     await tap(tester, find.text('Delete'));

@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/app_database.dart';
+import '../../efforts/presentation/effort_providers.dart';
 import '../../goals/presentation/goal_providers.dart';
 import '../../tasks/presentation/task_providers.dart';
 import '../data/history_store.dart';
@@ -19,10 +20,11 @@ final historyProvider = AsyncNotifierProvider<HistoryNotifier, List<DoneEntry>>(
 class HistoryNotifier extends AsyncNotifier<List<DoneEntry>> {
   @override
   Future<List<DoneEntry>> build() async {
-    // Saving a task or a goal can change the history, so read it again.
+    // Saving any of these can change the history, so read it again.
     ref
       ..watch(tasksProvider)
-      ..watch(goalsProvider);
+      ..watch(goalsProvider)
+      ..watch(effortsProvider);
     return (await ref.watch(historyRepositoryProvider.future)).all();
   }
 
@@ -31,7 +33,8 @@ class HistoryNotifier extends AsyncNotifier<List<DoneEntry>> {
   Future<void> takeOut(DoneEntry entry) async {
     final tasks = await ref.read(tasksProvider.future);
     final goals = await ref.read(goalsProvider.future);
-    if (!stillThere(entry, tasks, goals)) {
+    final efforts = await ref.read(effortsProvider.future);
+    if (!placesOf(tasks, goals, efforts).contains(entry.key)) {
       await ref.read(changeQueueProvider).run(() async {
         await (await ref.read(historyRepositoryProvider.future)).remove(entry);
       });
@@ -45,6 +48,10 @@ class HistoryNotifier extends AsyncNotifier<List<DoneEntry>> {
         await ref
             .read(goalsProvider.notifier)
             .edit(entry.id, (goal) => goal.finished(null));
+      case DoneKind.project:
+        await ref
+            .read(effortsProvider.notifier)
+            .edit(entry.id, (effort) => effort.ended(null));
       case DoneKind.milestone:
         final goal = goals.firstWhere((g) => g.milestone(entry.id) != null);
         await ref

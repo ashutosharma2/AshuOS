@@ -7,6 +7,14 @@ DateTime dateOnly(DateTime value) =>
 DateTime addDays(DateTime value, int days) =>
     DateTime(value.year, value.month, value.day + days);
 
+/// Whole calendar days from [from] to [to]. Counted in UTC, where every day
+/// has 24 hours.
+int daysBetween(DateTime from, DateTime to) => DateTime.utc(
+  to.year,
+  to.month,
+  to.day,
+).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
 /// The seven dates of the week that holds [day], Monday first.
 List<DateTime> weekOf(DateTime day) {
   final monday = addDays(day, 1 - day.weekday);

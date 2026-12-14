@@ -34,6 +34,17 @@ void main() {
       }
     });
 
+    test('days between counts calendar days, not hours', () {
+      expect(
+        daysBetween(DateTime(2026, 12, 3, 23, 59), DateTime(2026, 12, 4)),
+        1,
+      );
+      expect(daysBetween(today, today), 0);
+      expect(daysBetween(DateTime(2027), DateTime(2026, 12, 25)), -7);
+      // Clocks change in between in many places.
+      expect(daysBetween(DateTime(2026, 3), DateTime(2026, 12)), 275);
+    });
+
     test('moving by days crosses months and years', () {
       expect(addDays(DateTime(2026, 12, 31), 1), DateTime(2027));
       expect(addDays(DateTime(2028, 3), -1), DateTime(2028, 2, 29));

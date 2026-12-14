@@ -99,6 +99,9 @@ void main() {
           AppRoutes.goal('trek'),
           AppRoutes.tasks,
           AppRoutes.history,
+          AppRoutes.wakeUp,
+          AppRoutes.effort('blog'),
+          AppRoutes.effort('practice'),
           '/nowhere',
         ]) {
           routerOf(tester).go(path);

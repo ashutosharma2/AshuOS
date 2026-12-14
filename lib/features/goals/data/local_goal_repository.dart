@@ -1,9 +1,10 @@
 import 'package:sembast/sembast.dart';
 
 import '../../../core/storage/app_database.dart';
+import '../../efforts/data/local_effort_repository.dart';
 import '../../history/data/history_store.dart';
 import '../../history/domain/done_entry.dart';
-import '../../tasks/data/task_record.dart';
+import '../../tasks/data/change_tasks.dart';
 import '../domain/goal.dart';
 import 'goal_record.dart';
 
@@ -25,9 +26,9 @@ class LocalGoalRepository implements GoalRepository {
   Future<void> save(Goal goal) => _database.transaction((transaction) async {
     await Stores.goals.record(goal.id).put(transaction, goalToRecord(goal));
     await matchHistory(transaction, historyOfGoal(goal));
-    await _changeTasks(
+    await changeTasks(
       transaction,
-      goal.id,
+      Filter.equals('goalId', goal.id),
       (task) =>
           task['milestoneId'] != null &&
               goal.milestone(task['milestoneId'] as String) == null
@@ -38,33 +39,12 @@ class LocalGoalRepository implements GoalRepository {
 
   @override
   Future<void> delete(String id) => _database.transaction((transaction) async {
-    await _changeTasks(
+    await unlinkEfforts(transaction, id);
+    await changeTasks(
       transaction,
-      id,
+      Filter.equals('goalId', id),
       (task) => {...task, 'goalId': null, 'milestoneId': null},
     );
     await Stores.goals.record(id).delete(transaction);
   });
-
-  /// Rewrites the goal's tasks. [change] returns null to leave one alone.
-  Future<void> _changeTasks(
-    Transaction transaction,
-    String goalId,
-    Map<String, Object?>? Function(Map<String, Object?> task) change,
-  ) async {
-    final tasks = await Stores.tasks.find(
-      transaction,
-      finder: Finder(filter: Filter.equals('goalId', goalId)),
-    );
-    for (final task in tasks) {
-      final changed = change(task.value);
-      if (changed != null) {
-        await Stores.tasks.record(task.key).put(transaction, changed);
-        await matchHistory(
-          transaction,
-          historyOfTask(taskFromRecord(task.key, changed)),
-        );
-      }
-    }
-  }
 }
