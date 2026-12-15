@@ -6,6 +6,7 @@ import '../../../core/storage/record_dates.dart';
 import '../../../shared/models/life_area.dart';
 import '../../efforts/data/effort_record.dart';
 import '../../goals/data/goal_record.dart';
+import '../../habits/data/habit_record.dart';
 import '../../tasks/data/task_record.dart';
 import '../domain/done_entry.dart';
 
@@ -57,6 +58,10 @@ Future<void> fillHistory(Database database) =>
       final goals = await Stores.goals.find(transaction);
       final tasks = await Stores.tasks.find(transaction);
       final efforts = await Stores.efforts.find(transaction);
+      final habits = await Stores.habits.find(transaction);
+      final goalOfSystem = {
+        for (final effort in efforts) effort.key: effort.value['goalId'],
+      };
       await matchHistory(transaction, {
         for (final goal in goals)
           ...historyOfGoal(goalFromRecord(goal.key, goal.value)),
@@ -64,6 +69,11 @@ Future<void> fillHistory(Database database) =>
           ...historyOfTask(taskFromRecord(task.key, task.value)),
         for (final effort in efforts)
           ...historyOfEffort(effortFromRecord(effort.key, effort.value)),
+        for (final habit in habits)
+          ...historyOfHabit(
+            habitFromRecord(habit.key, habit.value),
+            goalOfSystem[habit.value['effortId']] as String?,
+          ),
       });
     });
 

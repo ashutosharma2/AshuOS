@@ -2,18 +2,18 @@
 
 **Phase D, step 4: the first real plans**
 
-AshuOS can now turn a goal into milestones, a system and first tasks. Three real test plans were made on the iPhone. None has been used yet.
+Systems now run on habits, and a plan suggests a routine. No plan has been used yet, and none has been made with the new routine instructions.
 
-1. ~~Add a key on the iPhone.~~ Done. Use the first real plan.
-2. Judge it: what was kept, what was taken out, and what it cost.
-3. Improve the instructions where plans are vague, too much, or wrong.
+1. Open the AWS system on the iPhone and use "Suggest a routine" (about 1 to 3 US cents).
+2. Live with it for a week: which habits get ticked, and is the small version used?
+3. Judge the plan: what was kept, what was taken out, and what it cost. Improve the instructions where it's vague, too much, or wrong.
 4. Suggest the next tasks once the first ones are done.
 
-Also still open from step 3: look at every screen on the iPhone, and see a real morning there.
+Also still open: look at every screen on the iPhone, and see a real morning there. Reinstall before 2026-12-21, when the free signing runs out.
 
 Done when: three real goals have plans worth keeping.
 
-After that: real habits (inside systems), then vision items and postponing.
+After that: numbers to track, such as weight, with a graph (from the paper tracker), then vision items and postponing.
 
 ## End of every phase
 - Update README.md, docs/architecture.md (solid = built, dashed = planned) and docs/project-story.md.

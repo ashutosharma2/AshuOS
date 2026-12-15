@@ -15,6 +15,16 @@ int daysBetween(DateTime from, DateTime to) => DateTime.utc(
   to.day,
 ).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
 
+/// Every date of the month that holds [day].
+List<DateTime> monthOf(DateTime day) => [
+  for (
+    var date = DateTime(day.year, day.month);
+    date.month == day.month;
+    date = addDays(date, 1)
+  )
+    date,
+];
+
 /// The seven dates of the week that holds [day], Monday first.
 List<DateTime> weekOf(DateTime day) {
   final monday = addDays(day, 1 - day.weekday);

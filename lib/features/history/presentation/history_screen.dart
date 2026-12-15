@@ -23,6 +23,8 @@ import '../../efforts/domain/effort.dart';
 import '../../efforts/presentation/effort_providers.dart';
 import '../../goals/domain/goal.dart';
 import '../../goals/presentation/goal_providers.dart';
+import '../../habits/domain/habit.dart';
+import '../../habits/presentation/habit_providers.dart';
 import '../../tasks/domain/task.dart';
 import '../../tasks/presentation/task_providers.dart';
 import '../domain/done_entry.dart';
@@ -50,12 +52,17 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
       onPressed: () => context.go(Destination.profile.path),
     ),
     children: [
-      AshuAsync<(List<DoneEntry>, ((List<Task>, List<Goal>), List<Effort>))>(
+      AshuAsync<
+        (
+          List<DoneEntry>,
+          ((List<Task>, List<Goal>), (List<Effort>, List<Habit>)),
+        )
+      >(
         value: both(
           ref.watch(historyProvider),
           both(
             both(ref.watch(tasksProvider), ref.watch(goalsProvider)),
-            ref.watch(effortsProvider),
+            both(ref.watch(effortsProvider), ref.watch(habitsProvider)),
           ),
         ),
         what: 'your history',
@@ -65,6 +72,7 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
             ..invalidate(tasksProvider)
             ..invalidate(goalsProvider)
             ..invalidate(effortsProvider)
+            ..invalidate(habitsProvider)
             ..invalidate(historyProvider);
         },
         isEmpty: (found) => found.$1.isEmpty,
@@ -76,8 +84,8 @@ class _HistoryScreenState extends ConsumerState<HistoryScreen> {
               'here.',
         ),
         builder: (found) {
-          final (entries, ((tasks, goals), efforts)) = found;
-          final places = placesOf(tasks, goals, efforts);
+          final (entries, ((tasks, goals), (efforts, habits))) = found;
+          final places = placesOf(tasks, goals, efforts, habits);
           final days = byDay(entries);
           final now = ref.watch(momentProvider);
           return Column(
@@ -173,6 +181,7 @@ class _EntryRow extends ConsumerWidget {
       DoneKind.task => (Icons.check, AppColors.accent),
       DoneKind.milestone => (Icons.signpost_outlined, AppColors.accent),
       DoneKind.project => (Icons.task_alt, AppColors.accent),
+      DoneKind.habit => (Icons.repeat, AppColors.accent),
       // Finishing a goal is the rare, big moment gold is kept for.
       DoneKind.goal => (Icons.flag, AppColors.gold),
     };

@@ -42,6 +42,8 @@ Alternatives considered:
 
 Revisit when habits become real.
 
+Habits became real on 2026-12-15 ([ADR-011](011-systems-run-on-habits.md)). A system now runs on its habits, and deleting a system deletes its habits, while the history keeps the days they were done. Tasks can still sit in a system, but plans no longer put them there.
+
 ## Troubleshooting
 
 - **Editing a task could remove its goal.** If the goals hadn't loaded, saving a task dropped its link without a word. Found while rereading the form. The form now keeps links it can't look up, and a test checks it.

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../../goals/domain/goal.dart';
+import '../../habits/domain/habit.dart';
 import '../domain/goal_plan.dart';
 import 'post_json_web.dart' if (dart.library.io) 'post_json_io.dart';
 
@@ -28,9 +29,16 @@ Make the plan you would give a friend: specific to this goal, realistic, and in 
 
 Milestones: four to six checkpoints in the order they are reached. "title" is a short name of six words at most. "done_when" is one short sentence that starts with "I can" or "I have", and is clearly true or not. For an exam, use its real topic areas, then a full practice exam. The last milestone is close to the goal itself, not a repeat of it.
 
-System: the one routine that moves this goal most. "title" is a name of four words at most, such as "Morning runs". "rhythm" says how often and how long, in one short sentence.
+System: the routine that carries this goal week after week. A system runs: it has days, something to do each time, and it goes on until the goal is reached. "title" is a name of four words at most, such as "Evening study". "purpose" is one short sentence on what it does for the goal.
 
-Tasks: only the first three or four steps, for the first milestone. "title" is one single action of ten words at most that starts with a verb. Never join two actions with "and" or "then". Each can be finished in one sitting. The first one is for today and takes 30 minutes at most. Spread the rest over the week, never more than one a day.
+"habits" are the one or two things the system repeats, three at most. Add a second only when it does a different job, such as a weekly review. For each habit:
+- "title": five words at most, starting with a verb.
+- "days": the days that suit it, spread over the week with rest between hard sessions. Together, the habits fit in about four hours a week.
+- "minutes": how long one session takes.
+- "steps": two to four short steps for every single session, in order, with minutes where they help. They must still make sense in the tenth week, so describe the method and not today's topic.
+- "small_version": what still counts on a hard day, in five minutes or less.
+
+Tasks: only the first three or four one-time steps, for the first milestone. Never repeat what a habit already does. "title" is one single action of ten words at most that starts with a verb. Never join two actions with "and" or "then". Each can be finished in one sitting. The first one is for today and takes 30 minutes at most. Spread the rest over the week, never more than one a day.
 
 Write in plain, short words and in the language of the goal. Use the goal's own names. Say nothing you are not sure of: leave out prices, dates, links and product names you could have wrong. If the goal is unclear, plan the most likely reading and make the first task the one that settles it. If the goal could be unsafe without help, such as a medical or extreme fitness goal, make the first task talking to the right professional.''';
 
@@ -50,7 +58,26 @@ Write in plain, short words and in the language of the goal. Use the goal's own 
         'type': 'array',
         'items': _object({'title': _text, 'done_when': _text}),
       },
-      'system': _object({'title': _text, 'rhythm': _text}),
+      'system': _object({
+        'title': _text,
+        'purpose': _text,
+        'habits': {
+          'type': 'array',
+          'items': _object({
+            'title': _text,
+            'days': {
+              'type': 'array',
+              'items': {'type': 'string', 'enum': weekdayNames},
+            },
+            'minutes': {
+              'type': 'integer',
+              'enum': [5, 10, 15, 20, 30, 45, 60, 90],
+            },
+            'steps': {'type': 'array', 'items': _text},
+            'small_version': _text,
+          }),
+        },
+      }),
       'tasks': {
         'type': 'array',
         'items': _object({

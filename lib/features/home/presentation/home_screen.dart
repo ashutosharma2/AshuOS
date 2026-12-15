@@ -17,6 +17,7 @@ import '../../../core/widgets/ashu_section_header.dart';
 import '../../../core/widgets/ashu_states.dart';
 import '../../../shared/utils/dates.dart';
 import '../../goals/domain/goal.dart';
+import '../../habits/presentation/routine_list.dart';
 import '../../plan/domain/day_plan.dart';
 import '../../plan/presentation/plan_providers.dart';
 import '../../plan/presentation/suggestion_list.dart';
@@ -121,6 +122,8 @@ class _Work extends StatelessWidget {
               today.first.isEmpty ? 'Today' : 'Also today',
               TaskList(today.others),
             ),
+          if (plan.routines.isNotEmpty)
+            ('Routines', RoutineList(plan.routines)),
           if (plan.suggestions.isNotEmpty)
             ('Suggested for today', SuggestionList(plan.suggestions)),
           if (plan.anyDay.isNotEmpty) ('Any day', TaskList(plan.anyDay)),

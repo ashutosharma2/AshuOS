@@ -9,6 +9,7 @@ import '../../../core/theme/app_spacing.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../core/utils/both.dart';
 import '../../../core/utils/clock.dart';
+import '../../../core/utils/moment.dart';
 import '../../../core/widgets/ashu_async.dart';
 import '../../../core/widgets/ashu_button.dart';
 import '../../../core/widgets/ashu_card.dart';
@@ -19,6 +20,11 @@ import '../../../core/widgets/ashu_states.dart';
 import '../../../shared/widgets/life_area_label.dart';
 import '../../goals/domain/goal.dart';
 import '../../goals/presentation/goal_providers.dart';
+import '../../habits/domain/habit.dart';
+import '../../habits/presentation/habit_card.dart';
+import '../../habits/presentation/habit_form.dart';
+import '../../habits/presentation/habit_providers.dart';
+import '../../planner/presentation/planner_providers.dart';
 import '../../tasks/domain/task.dart';
 import '../../tasks/domain/task_lists.dart';
 import '../../tasks/presentation/task_form.dart';
@@ -39,7 +45,7 @@ class EffortScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final value = both(
       both(ref.watch(effortsProvider), ref.watch(tasksProvider)),
-      ref.watch(goalsProvider),
+      both(ref.watch(goalsProvider), ref.watch(habitsProvider)),
     );
     final effort = value.value?.$1.$1
         .where((e) => e.id == effortId)
@@ -67,7 +73,7 @@ class EffortScreen extends ConsumerWidget {
           ),
       ],
       children: [
-        AshuAsync<((List<Effort>, List<Task>), List<Goal>)>(
+        AshuAsync<((List<Effort>, List<Task>), (List<Goal>, List<Habit>))>(
           value: value,
           what: 'this page',
           onRetry: () {
@@ -75,7 +81,8 @@ class EffortScreen extends ConsumerWidget {
             ref
               ..invalidate(effortsProvider)
               ..invalidate(tasksProvider)
-              ..invalidate(goalsProvider);
+              ..invalidate(goalsProvider)
+              ..invalidate(habitsProvider);
           },
           builder: (found) => effort == null
               ? const AshuEmptyState(
@@ -86,7 +93,8 @@ class EffortScreen extends ConsumerWidget {
               : _Detail(
                   effort,
                   tasks: tasksOfEffort(found.$1.$2, effort.id),
-                  goal: found.$2
+                  habits: habitsOfEffort(found.$2.$2, effort.id),
+                  goal: found.$2.$1
                       .where((g) => g.id == effort.goalId)
                       .firstOrNull,
                 ),
@@ -97,10 +105,16 @@ class EffortScreen extends ConsumerWidget {
 }
 
 class _Detail extends ConsumerWidget {
-  const _Detail(this.effort, {required this.tasks, required this.goal});
+  const _Detail(
+    this.effort, {
+    required this.tasks,
+    required this.habits,
+    required this.goal,
+  });
 
   final Effort effort;
   final List<Task> tasks;
+  final List<Habit> habits;
   final Goal? goal;
 
   @override
@@ -113,7 +127,16 @@ class _Detail extends ConsumerWidget {
         children: [
           Text(effort.kind.label, style: AppText.metadata),
           LifeAreaLabel(effort.area),
-          Text(effortStatus(context, effort, tasks), style: AppText.metadata),
+          Text(
+            effortStatus(
+              context,
+              effort,
+              tasks: tasks,
+              habits: habits,
+              now: ref.watch(momentProvider),
+            ),
+            style: AppText.metadata,
+          ),
         ],
       ),
       if (goal != null) ...[
@@ -131,21 +154,38 @@ class _Detail extends ConsumerWidget {
           ),
         ),
       ],
-      const SizedBox(height: AppSpacing.section),
-      AshuSectionHeader(
-        title: 'Tasks',
-        action: AshuButton.quiet(
-          label: 'Add task',
-          onPressed: () => addTask(context, effort: effort),
+      if (effort.kind == EffortKind.system) ...[
+        const SizedBox(height: AppSpacing.section),
+        AshuSectionHeader(
+          title: 'Routine',
+          action: AshuButton.quiet(
+            label: 'Add habit',
+            onPressed: () => addHabit(context, system: effort),
+          ),
         ),
-      ),
-      if (tasks.isEmpty)
-        const Text(
-          'No tasks yet. What is the next small step?',
-          style: AppText.secondary,
-        )
-      else
-        TaskList(tasks, inside: TaskPlace.effort),
+        if (habits.isEmpty)
+          _NoRoutine(effort, goal)
+        else
+          for (final habit in habits) HabitCard(habit),
+      ],
+      // A system is its routine. Tasks only show when it has some.
+      if (effort.kind == EffortKind.project || tasks.isNotEmpty) ...[
+        const SizedBox(height: AppSpacing.section),
+        AshuSectionHeader(
+          title: 'Tasks',
+          action: AshuButton.quiet(
+            label: 'Add task',
+            onPressed: () => addTask(context, effort: effort),
+          ),
+        ),
+        if (tasks.isEmpty)
+          const Text(
+            'No tasks yet. What is the next small step?',
+            style: AppText.secondary,
+          )
+        else
+          TaskList(tasks, inside: TaskPlace.effort),
+      ],
       const SizedBox(height: AppSpacing.section),
       Align(
         alignment: AlignmentDirectional.centerStart,
@@ -166,4 +206,43 @@ class _Detail extends ConsumerWidget {
       ),
     ],
   );
+}
+
+/// Shown while a system is only a name.
+class _NoRoutine extends ConsumerWidget {
+  const _NoRoutine(this.system, this.goal);
+
+  final Effort system;
+  final Goal? goal;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final canSuggest =
+        system.isOpen &&
+        goal != null &&
+        !goal!.isDone &&
+        ref.watch(keyVaultProvider).isSupported &&
+        (ref.watch(hasKeyProvider).value ?? false);
+    return AshuCard(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text('No routine yet', style: AppText.cardTitle),
+          const SizedBox(height: AppSpacing.micro),
+          const Text(
+            'A system works once it has days, and something to do each time.',
+            style: AppText.secondary,
+          ),
+          if (canSuggest) ...[
+            const SizedBox(height: AppSpacing.small),
+            AshuButton.secondary(
+              label: 'Suggest a routine',
+              onPressed: () =>
+                  context.go(AppRoutes.goalPlan(goal!.id, systemId: system.id)),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
 }

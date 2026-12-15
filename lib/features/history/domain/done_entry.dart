@@ -1,7 +1,9 @@
+import '../../../core/storage/record_dates.dart';
 import '../../../shared/models/life_area.dart';
 import '../../../shared/utils/dates.dart';
 import '../../efforts/domain/effort.dart';
 import '../../goals/domain/goal.dart';
+import '../../habits/domain/habit.dart';
 import '../../tasks/domain/task.dart';
 
 /// What kind of thing was finished.
@@ -9,7 +11,8 @@ enum DoneKind {
   task('Task'),
   milestone('Milestone'),
   goal('Goal'),
-  project('Project');
+  project('Project'),
+  habit('Habit');
 
   const DoneKind(this.label);
 
@@ -30,7 +33,8 @@ class DoneEntry {
 
   final DoneKind kind;
 
-  /// The id of the task, milestone, goal or project.
+  /// The id of the task, milestone, goal or project. A habit can be done on
+  /// many days, so its id ends with the day.
   final String id;
   final String title;
 
@@ -111,15 +115,47 @@ Map<String, DoneEntry?> historyOfEffort(Effort effort) => switch (effort.kind) {
   },
 };
 
+/// The place of one day of a habit.
+String habitDayKey(String habitId, DateTime day) =>
+    doneKey(DoneKind.habit, _habitDayId(habitId, day));
+
+String _habitDayId(String habitId, DateTime day) =>
+    '$habitId-${dayToRecord(day)}';
+
+/// The habit and the day an entry stands for.
+(String, DateTime) habitDayOf(DoneEntry entry) {
+  final split = entry.id.length - '-2026-01-01'.length;
+  return (
+    entry.id.substring(0, split),
+    dayFromRecord(entry.id.substring(split + 1)),
+  );
+}
+
+/// The history this habit should have: one entry for each day it was done.
+Map<String, DoneEntry?> historyOfHabit(Habit habit, String? goalId) => {
+  for (final MapEntry(key: day, value: at) in habit.doneOn.entries)
+    habitDayKey(habit.id, day): DoneEntry(
+      kind: DoneKind.habit,
+      id: _habitDayId(habit.id, day),
+      title: habit.title,
+      at: at,
+      area: habit.area,
+      goalId: goalId,
+      minutes: habit.minutes,
+    ),
+};
+
 /// The places in the history of everything that has not been deleted.
 Set<String> placesOf(
   List<Task> tasks,
   List<Goal> goals,
   List<Effort> efforts,
+  List<Habit> habits,
 ) => {
   for (final task in tasks) ...historyOfTask(task).keys,
   for (final goal in goals) ...historyOfGoal(goal).keys,
   for (final effort in efforts) ...historyOfEffort(effort).keys,
+  for (final habit in habits) ...historyOfHabit(habit, null).keys,
 };
 
 /// One day and what was finished on it.

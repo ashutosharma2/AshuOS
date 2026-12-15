@@ -20,6 +20,7 @@ import '../../../shared/utils/day_text.dart';
 import '../../../shared/widgets/check_mark.dart';
 import '../../goals/domain/goal.dart';
 import '../../goals/presentation/goal_providers.dart';
+import '../../habits/domain/habit.dart';
 import '../../tasks/domain/duration_text.dart';
 import '../domain/goal_plan.dart';
 import 'planner_providers.dart';
@@ -27,9 +28,12 @@ import 'planner_providers.dart';
 /// Makes a plan for a goal as soon as it opens, and lets the person choose
 /// what to keep.
 class PlanScreen extends ConsumerStatefulWidget {
-  const PlanScreen({required this.goalId, super.key});
+  const PlanScreen({required this.goalId, this.systemId, super.key});
 
   final String goalId;
+
+  /// Set when only a routine for this system is wanted.
+  final String? systemId;
 
   @override
   ConsumerState<PlanScreen> createState() => _PlanScreenState();
@@ -53,7 +57,11 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
   void _ask(Goal goal) =>
       ref.read(goalPlanProvider(widget.goalId).notifier).ask(goal);
 
-  void _toGoal() => context.go(AppRoutes.goal(widget.goalId));
+  /// Back to where this was opened from.
+  void _leave() => context.go(switch (widget.systemId) {
+    null => AppRoutes.goal(widget.goalId),
+    final id => AppRoutes.effort(id),
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -62,12 +70,12 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
     final plan = ref.watch(goalPlanProvider(widget.goalId));
 
     return AshuPage(
-      title: 'Your plan',
+      title: widget.systemId == null ? 'Your plan' : 'Your routine',
       subtitle: goal?.title,
       leading: AshuButton.quiet(
-        label: 'Goal',
+        label: widget.systemId == null ? 'Goal' : 'System',
         icon: Icons.arrow_back,
-        onPressed: _toGoal,
+        onPressed: _leave,
       ),
       children: [
         AshuAsync<List<Goal>>(
@@ -89,17 +97,20 @@ class _PlanScreenState extends ConsumerState<PlanScreen> {
               AsyncData(:final value) => _Proposal(
                 value,
                 key: ObjectKey(value),
+                routineOnly: widget.systemId != null,
                 onAgain: () => _ask(goal),
                 onTurnDown: () {
                   ref.read(goalPlanProvider(goal.id).notifier).turnDown();
-                  _toGoal();
+                  _leave();
                 },
                 onUse: (chosen) async {
                   final used = await saveOrSay(
                     context,
-                    ref.read(goalPlanProvider(goal.id).notifier).use(chosen),
+                    ref
+                        .read(goalPlanProvider(goal.id).notifier)
+                        .use(chosen, into: widget.systemId),
                   );
-                  if (used && mounted) _toGoal();
+                  if (used && mounted) _leave();
                 },
               ),
               AsyncError(:final error) => _Problem(
@@ -192,6 +203,7 @@ class _Problem extends StatelessWidget {
 class _Proposal extends ConsumerStatefulWidget {
   const _Proposal(
     this.plan, {
+    required this.routineOnly,
     required this.onUse,
     required this.onAgain,
     required this.onTurnDown,
@@ -199,6 +211,7 @@ class _Proposal extends ConsumerStatefulWidget {
   });
 
   final GoalPlan plan;
+  final bool routineOnly;
   final Future<void> Function(GoalPlan chosen) onUse;
   final VoidCallback onAgain;
   final VoidCallback onTurnDown;
@@ -212,17 +225,33 @@ class _ProposalState extends ConsumerState<_Proposal> {
   final _out = <Object>{};
   bool _saving = false;
 
-  GoalPlan get _chosen => GoalPlan(
-    milestones: [
-      for (final milestone in widget.plan.milestones)
-        if (!_out.contains(milestone)) milestone,
-    ],
-    system: _out.contains(widget.plan.system) ? null : widget.plan.system,
-    tasks: [
-      for (final task in widget.plan.tasks)
-        if (!_out.contains(task)) task,
-    ],
-  );
+  GoalPlan get _chosen {
+    final plan = widget.plan;
+    final habits = [
+      for (final habit in plan.system?.habits ?? const <PlannedHabit>[])
+        if (!_out.contains(habit)) habit,
+    ];
+    return GoalPlan(
+      milestones: [
+        if (!widget.routineOnly)
+          for (final milestone in plan.milestones)
+            if (!_out.contains(milestone)) milestone,
+      ],
+      // A system without a habit would be only a name.
+      system: habits.isEmpty
+          ? null
+          : PlannedSystem(
+              title: plan.system!.title,
+              purpose: plan.system!.purpose,
+              habits: habits,
+            ),
+      tasks: [
+        if (!widget.routineOnly)
+          for (final task in plan.tasks)
+            if (!_out.contains(task)) task,
+      ],
+    );
+  }
 
   Future<void> _use() async {
     setState(() => _saving = true);
@@ -251,35 +280,50 @@ class _ProposalState extends ConsumerState<_Proposal> {
           'is saved until you use it.',
           style: AppText.secondary,
         ),
-        for (final (title, rows) in [
-          (
-            'First tasks',
-            [
-              for (final task in plan.tasks)
-                _row(
-                  task,
-                  task.title,
-                  '${dayText(context, addDays(now, task.inDays), now)}, '
-                  '${durationText(task.minutes)}',
-                ),
-            ],
-          ),
+        for (final (title, note, rows) in [
+          if (!widget.routineOnly)
+            (
+              'First tasks',
+              null,
+              [
+                for (final task in plan.tasks)
+                  _row(
+                    task,
+                    task.title,
+                    '${dayText(context, addDays(now, task.inDays), now)}, '
+                    '${durationText(task.minutes)}',
+                  ),
+              ],
+            ),
           if (plan.system case final system?)
-            ('System', [_row(system, system.title, system.rhythm)]),
-          (
-            'Milestones',
-            [
-              for (final milestone in plan.milestones)
-                _row(
-                  milestone,
-                  milestone.title,
-                  'Done when: ${milestone.doneWhen}',
-                ),
-            ],
-          ),
+            (
+              widget.routineOnly ? 'Routine' : 'System: ${system.title}',
+              system.purpose,
+              [
+                for (final habit in system.habits)
+                  _row(habit, habit.title, _routineText(habit)),
+              ],
+            ),
+          if (!widget.routineOnly)
+            (
+              'Milestones',
+              null,
+              [
+                for (final milestone in plan.milestones)
+                  _row(
+                    milestone,
+                    milestone.title,
+                    'Done when: ${milestone.doneWhen}',
+                  ),
+              ],
+            ),
         ]) ...[
           const SizedBox(height: AppSpacing.section),
           AshuSectionHeader(title: title),
+          if (note != null) ...[
+            Text(note, style: AppText.secondary),
+            const SizedBox(height: AppSpacing.small),
+          ],
           AshuCard(
             padding: EdgeInsets.zero,
             child: Column(
@@ -299,7 +343,7 @@ class _ProposalState extends ConsumerState<_Proposal> {
           runSpacing: AppSpacing.small,
           children: [
             AshuButton.primary(
-              label: 'Use this plan',
+              label: widget.routineOnly ? 'Use this routine' : 'Use this plan',
               busy: _saving,
               onPressed: _chosen.isEmpty ? null : _use,
             ),
@@ -317,6 +361,13 @@ class _ProposalState extends ConsumerState<_Proposal> {
     );
   }
 }
+
+/// When a habit happens, what to do each time, and its small version.
+String _routineText(PlannedHabit habit) => [
+  '${daysIn(habit.days)}, ${durationText(habit.minutes)}',
+  for (final (i, step) in habit.steps.indexed) '${i + 1}. $step',
+  'Hard day? ${habit.smallVersion}',
+].join('\n');
 
 /// One part of the plan, kept or taken out with a tap.
 class _Choice extends StatelessWidget {

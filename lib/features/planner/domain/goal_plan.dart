@@ -2,6 +2,7 @@ import '../../../core/utils/check_text.dart';
 import '../../../shared/utils/dates.dart';
 import '../../efforts/domain/effort.dart';
 import '../../goals/domain/goal.dart';
+import '../../habits/domain/habit.dart';
 import '../../tasks/domain/task.dart';
 
 /// A suggested checkpoint for a goal.
@@ -12,14 +13,36 @@ class PlannedMilestone {
   final String doneWhen;
 }
 
-/// A suggested routine that keeps a goal moving.
-class PlannedSystem {
-  const PlannedSystem({required this.title, required this.rhythm});
+/// Something a suggested system does again and again.
+class PlannedHabit {
+  const PlannedHabit({
+    required this.title,
+    required this.days,
+    required this.minutes,
+    required this.steps,
+    required this.smallVersion,
+  });
 
   final String title;
 
-  /// How often and how long.
-  final String rhythm;
+  /// Days of the week, where 1 is Monday.
+  final List<int> days;
+  final int minutes;
+  final List<String> steps;
+  final String smallVersion;
+}
+
+/// A suggested system: a name, what it is for, and the habits that run it.
+class PlannedSystem {
+  const PlannedSystem({
+    required this.title,
+    required this.purpose,
+    required this.habits,
+  });
+
+  final String title;
+  final String purpose;
+  final List<PlannedHabit> habits;
 }
 
 /// A suggested first task.
@@ -83,14 +106,51 @@ GoalPlan? readPlan(Object? answer) {
       PlannedTask(title: title, minutes: minutes, inDays: inDays),
     );
   }
-  final systemTitle = _title(system['title']);
-  final rhythm = _note(system['rhythm']);
-  if (systemTitle == null || rhythm == null) return null;
+  final plannedSystem = _system(system);
+  if (plannedSystem == null) return null;
   return GoalPlan(
     milestones: plannedMilestones,
-    system: PlannedSystem(title: systemTitle, rhythm: rhythm),
+    system: plannedSystem,
     tasks: plannedTasks,
   );
+}
+
+PlannedSystem? _system(Map<Object?, Object?> system) {
+  final title = _title(system['title']);
+  final purpose = _note(system['purpose']);
+  final habits = system['habits'];
+  if (title == null || purpose == null || habits is! List) return null;
+  if (habits.isEmpty || habits.length > 4) return null;
+
+  final planned = <PlannedHabit>[];
+  for (final item in habits) {
+    if (item is! Map) return null;
+    final title = _title(item['title']);
+    final smallVersion = _note(item['small_version']);
+    final minutes = item['minutes'];
+    final days = item['days'];
+    final steps = item['steps'];
+    if (title == null || smallVersion == null || minutes is! int) return null;
+    if (minutes < 5 || minutes > 240 || days is! List || steps is! List) {
+      return null;
+    }
+    final numbers = {
+      for (final day in days) weekdayNames.indexOf('$day') + 1,
+    }.toList()..sort();
+    if (numbers.isEmpty || numbers.first == 0) return null;
+    final texts = [for (final step in steps) _title(step)];
+    if (texts.isEmpty || texts.contains(null)) return null;
+    planned.add(
+      PlannedHabit(
+        title: title,
+        days: numbers,
+        minutes: minutes,
+        steps: texts.nonNulls.take(maxSteps).toList(),
+        smallVersion: smallVersion,
+      ),
+    );
+  }
+  return PlannedSystem(title: title, purpose: purpose, habits: planned);
 }
 
 /// Too long is no reason to lose a whole plan that was paid for, so a long
@@ -104,53 +164,77 @@ String? _text(Object? value, int limit) =>
     ? shorten(value.trim(), limit)
     : null;
 
-/// Everything a used plan adds. [newId] gives each thing its own id.
-({List<Milestone> milestones, Effort? system, List<Task> tasks}) whatToAdd(
+/// Everything a used plan adds. [newId] gives each thing its own id. With
+/// [into], the habits go into that system, and nothing else is added.
+({
+  List<Milestone> milestones,
+  Effort? system,
+  List<Habit> habits,
+  List<Task> tasks,
+})
+whatToAdd(
   GoalPlan plan,
   Goal goal, {
   required DateTime now,
   required String Function() newId,
+  String? into,
 }) {
   final milestones = [
-    for (final milestone in plan.milestones)
-      Milestone(
-        id: newId(),
-        title: milestone.title,
-        doneWhen: milestone.doneWhen,
-      ),
+    if (into == null)
+      for (final milestone in plan.milestones)
+        Milestone(
+          id: newId(),
+          title: milestone.title,
+          doneWhen: milestone.doneWhen,
+        ),
   ];
-  final system = switch (plan.system) {
-    null => null,
-    final planned => Effort(
-      id: newId(),
-      kind: EffortKind.system,
-      title: planned.title,
-      note: planned.rhythm,
-      area: goal.area,
-      goalId: goal.id,
-      createdAt: now,
-    ),
-  };
+  final planned = plan.system;
+  final system = planned == null || into != null
+      ? null
+      : Effort(
+          id: newId(),
+          kind: EffortKind.system,
+          title: planned.title,
+          note: planned.purpose,
+          area: goal.area,
+          goalId: goal.id,
+          createdAt: now,
+        );
   // The first steps serve whatever comes next, which may be a milestone the
   // goal already had.
   final next = goal.next ?? milestones.firstOrNull;
+  // Keeps the suggested order.
+  DateTime inOrder(int i) => now.add(Duration(milliseconds: i));
   return (
     milestones: milestones,
     system: system,
-    tasks: [
-      for (final (i, task) in plan.tasks.indexed)
-        Task(
+    habits: [
+      for (final (i, habit) in (planned?.habits ?? const []).indexed)
+        Habit(
           id: newId(),
-          title: task.title,
-          minutes: task.minutes,
-          day: addDays(dateOnly(now), task.inDays),
+          title: habit.title,
           area: goal.area,
-          goalId: goal.id,
-          milestoneId: next?.id,
-          effortId: system?.id,
-          // Keeps the suggested order.
-          createdAt: now.add(Duration(milliseconds: i)),
+          days: habit.days,
+          effortId: into ?? system!.id,
+          minutes: habit.minutes,
+          steps: habit.steps,
+          smallVersion: habit.smallVersion,
+          createdAt: inOrder(i),
         ),
+    ],
+    tasks: [
+      if (into == null)
+        for (final (i, task) in plan.tasks.indexed)
+          Task(
+            id: newId(),
+            title: task.title,
+            minutes: task.minutes,
+            day: addDays(dateOnly(now), task.inDays),
+            area: goal.area,
+            goalId: goal.id,
+            milestoneId: next?.id,
+            createdAt: inOrder(i),
+          ),
     ],
   );
 }
@@ -202,6 +286,7 @@ abstract interface class PlanRepository {
     String goalId, {
     required List<Milestone> milestones,
     required Effort? system,
+    required List<Habit> habits,
     required List<Task> tasks,
   });
 }

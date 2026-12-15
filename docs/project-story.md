@@ -2,7 +2,7 @@
 
 Scenario, Obstacle, Action, Result, Troubleshooting. This is how AshuOS was planned and built, the decisions behind it, and what went wrong along the way. The detailed reasoning for each decision is in the [ADRs](adr/).
 
-**Status:** in progress. Phases A and B are built, and phase C has started: goals, milestones, projects, systems and tasks are real and saved on the device, with a history of what was finished. Home suggests what to do each day, with reasons, and one notification brings it each morning. It opens on a real iPhone; a real morning there is next.
+**Status:** in progress. Phases A and B are built, and phase C has started: goals, milestones, projects, systems, habits and tasks are real and saved on the device, with a history of what was finished. Systems run on habits, and a month grid tracks every habit across every area of life. Home suggests what to do each day, with reasons, and one notification brings it each morning. It opens on a real iPhone; a real morning there is next.
 
 ---
 
@@ -91,6 +91,13 @@ Two constraints shape it:
 - Tested the free AI on Apple devices first. It planned the wrong exam, so it lost.
 - Kept it private: my own key in the Keychain, and only the goal itself is sent.
 
+### 13. Made systems keep going
+
+- A system made by a plan was only a list of one-time tasks, so it stopped once they were done. Now a system runs on habits: which days, how long, what to do each time, and a small version for hard days ([ADR-011](adr/011-systems-run-on-habits.md)).
+- Home and the morning notification list today's habits with their steps. A missed day is never counted against me.
+- Plans now suggest a routine of habits, and a system without one can ask for it.
+- Added a month grid like my paper tracker: days down the side, every habit across, grouped by area of life.
+
 ## R: Results
 
 - Goals and tasks are still there after a page reload in the browser. On macOS the saving code kept its records through three abrupt stops. The iOS simulator version builds.
@@ -98,7 +105,7 @@ Two constraints shape it:
 - The real notification calls work on macOS: seven mornings prepared, replaced and cleared. On an iPhone 16, a test notification arrived.
 - Saving works on the iPhone: a test file was still right after closing and opening the app.
 - The AI made good plans for two different goals on the iPhone, in 5 to 7 seconds and for 1 to 2 US cents each.
-- 316 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, damaged files, and the history. After each step the new code is broken on purpose to check the tests: twelve breaks for saving, fourteen for the history, fourteen for projects and systems, and eighteen for the morning plan were all caught. Of sixteen for the notification, two were missed at first, and one of sixteen for goal plans. All three now have tests.
+- 345 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, damaged files, and the history. After each step the new code is broken on purpose to check the tests: twelve breaks for saving, fourteen for the history, fourteen for projects and systems, and eighteen for the morning plan were all caught. Of sixteen for the notification, two were missed at first, one of sixteen for goal plans, and three of eighteen for habits. All six now have tests.
 - The app is installed and opens on an iPhone 16. Its screens haven't been checked there, and no real morning has come yet.
 - Not checked yet: Android and Windows.
 
@@ -113,4 +120,5 @@ Two constraints shape it:
 - **Xcode wants the team's ID in a file that gets published.** It now lives in a file Git ignores.
 - **The first notification never arrived on the iPhone.** Asking the phone showed it had never been switched on, because the switch was hidden in Profile. Home now offers it. Lesson: ask the device before reading more code.
 - **The first real plan was good, and the app threw it away.** One name was too long for a check. It now shortens names, and errors show their code.
+- **A system made by a plan was just a to-do list.** Once its tasks were ticked, it had nothing left to do. Systems now run on habits with days and steps.
 - **The iOS Simulator can't run here yet.** Xcode has the iOS tools but no simulator runtime. The app still builds for it.
