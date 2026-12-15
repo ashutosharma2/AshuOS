@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/app_database.dart';
+import '../../habits/presentation/habit_providers.dart';
 import '../../tasks/presentation/task_providers.dart';
 import '../data/local_effort_repository.dart';
 import '../domain/effort.dart';
@@ -50,8 +51,10 @@ class EffortsNotifier extends AsyncNotifier<List<Effort>> {
           if (effort.id != id) effort,
       ];
     });
-    // Its tasks have just lost their link to it.
-    ref.invalidate(tasksProvider);
+    // Its tasks have just lost their link to it, and its habits are gone.
+    ref
+      ..invalidate(tasksProvider)
+      ..invalidate(habitsProvider);
   }
 
   Future<void> _change(

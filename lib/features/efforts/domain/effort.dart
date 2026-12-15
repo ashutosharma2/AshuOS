@@ -88,21 +88,13 @@ class Effort {
   );
 }
 
-/// One project's or system's tasks, in a few words. A project counts towards
-/// its end. A system has no end, so it only says what is waiting.
-String tasksNote(EffortKind kind, List<Task> tasks) {
+/// One project's tasks, in a few words.
+String tasksNote(List<Task> tasks) {
   if (tasks.isEmpty) return 'No tasks yet';
   final done = tasks.where((task) => task.isDone).length;
-  final open = tasks.length - done;
-  return switch (kind) {
-    EffortKind.project when tasks.length == 1 => '$done of 1 task done',
-    EffortKind.project => '$done of ${tasks.length} tasks done',
-    EffortKind.system => switch (open) {
-      0 => 'Nothing to do right now',
-      1 => '1 task to do',
-      _ => '$open tasks to do',
-    },
-  };
+  return tasks.length == 1
+      ? '$done of 1 task done'
+      : '$done of ${tasks.length} tasks done';
 }
 
 abstract interface class EffortRepository {
@@ -113,7 +105,7 @@ abstract interface class EffortRepository {
   /// its goal.
   Future<void> save(Effort effort);
 
-  /// Removes it. Its tasks stay and keep their goal, and the history keeps a
-  /// finished project.
+  /// Removes it and its habits. Its tasks stay and keep their goal, and the
+  /// history keeps what was done.
   Future<void> delete(String id);
 }

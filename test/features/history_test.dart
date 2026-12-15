@@ -161,7 +161,7 @@ void main() {
     test('names of kinds never change, because they are saved', () {
       expect(
         [for (final kind in DoneKind.values) kind.name],
-        ['task', 'milestone', 'goal', 'project'],
+        ['task', 'milestone', 'goal', 'project', 'habit'],
       );
     });
   });

@@ -19,6 +19,7 @@ DayPlan planWith(List<Task> tasks, [List<Goal> goals = const []]) => DayPlan(
   tasks: tasks,
   goals: goals,
   efforts: const [],
+  habits: const [],
   history: const [],
   skipped: const {},
   now: morning,

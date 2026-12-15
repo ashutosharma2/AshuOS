@@ -9,6 +9,8 @@ import 'package:ashuos/features/efforts/data/effort_record.dart';
 import 'package:ashuos/features/efforts/domain/effort.dart';
 import 'package:ashuos/features/goals/data/goal_record.dart';
 import 'package:ashuos/features/goals/domain/goal.dart';
+import 'package:ashuos/features/habits/data/habit_record.dart';
+import 'package:ashuos/features/habits/domain/habit.dart';
 import 'package:ashuos/features/history/data/history_store.dart';
 import 'package:ashuos/features/planner/domain/goal_plan.dart';
 import 'package:ashuos/features/planner/presentation/planner_providers.dart';
@@ -104,6 +106,7 @@ Future<Database> memoryDatabase({
   List<Goal> goals = const [],
   List<Task> tasks = const [],
   List<Effort> efforts = const [],
+  List<Habit> habits = const [],
 }) async {
   // Its pauses never end while a test holds the clock still.
   disableSembastCooperator();
@@ -118,6 +121,9 @@ Future<Database> memoryDatabase({
     await Stores.efforts
         .record(effort.id)
         .put(database, effortToRecord(effort));
+  }
+  for (final habit in habits) {
+    await Stores.habits.record(habit.id).put(database, habitToRecord(habit));
   }
   // Opening the real database does this too.
   await fillHistory(database);

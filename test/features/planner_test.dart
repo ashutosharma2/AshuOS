@@ -8,6 +8,7 @@ import 'package:ashuos/features/efforts/data/local_effort_repository.dart';
 import 'package:ashuos/features/efforts/domain/effort.dart';
 import 'package:ashuos/features/goals/data/local_goal_repository.dart';
 import 'package:ashuos/features/goals/domain/goal.dart';
+import 'package:ashuos/features/habits/data/local_habit_repository.dart';
 import 'package:ashuos/features/planner/data/api_planner.dart';
 import 'package:ashuos/features/planner/data/local_plan_repository.dart';
 import 'package:ashuos/features/planner/domain/goal_plan.dart';
@@ -25,6 +26,19 @@ import '../helpers.dart';
 
 const testKey = 'sk-ant-test-0000000000000000';
 
+Map<String, Object?> habit({
+  Object? days = const ['Thu', 'Mon', 'Mon'],
+  Object? minutes = 60,
+  Object? steps = const ['Learn one topic', 'Do ten questions'],
+  Object? small = 'Do three questions',
+}) => {
+  'title': 'Study one topic',
+  'days': days,
+  'minutes': minutes,
+  'steps': steps,
+  'small_version': small,
+};
+
 Map<String, Object?> answer({
   Object? milestones,
   Object? system,
@@ -37,7 +51,12 @@ Map<String, Object?> answer({
         {'title': 'Main services', 'done_when': 'I can name ten services'},
       ],
   'system':
-      system ?? {'title': 'Study block', 'rhythm': 'Four times a week, 1 h'},
+      system ??
+      {
+        'title': 'Evening study',
+        'purpose': 'Moves the exam closer every week.',
+        'habits': [habit()],
+      },
   'tasks':
       tasks ??
       [
@@ -98,7 +117,10 @@ void main() {
         [for (final m in testPlan.milestones) m.title],
         ['Cloud basics', 'Main services'],
       );
-      expect(testPlan.system!.rhythm, 'Four times a week, 1 h');
+      final planned = testPlan.system!.habits.single;
+      expect(planned.days, [1, 4], reason: 'in order, and each one once');
+      expect(planned.steps, ['Learn one topic', 'Do ten questions']);
+      expect(planned.smallVersion, 'Do three questions');
       expect(testPlan.tasks.last.inDays, 2);
     });
 
@@ -123,6 +145,23 @@ void main() {
           ],
         ),
         answer(system: 'none'),
+        for (final bad in [
+          <Object>[],
+          [for (var i = 0; i < 5; i++) habit()],
+          [habit(days: <Object>[])],
+          [
+            habit(days: ['Monday']),
+          ],
+          [habit(days: 'Mon')],
+          [habit(minutes: 0)],
+          [habit(steps: <Object>[])],
+          [
+            habit(steps: [1]),
+          ],
+          [habit(small: null)],
+          ['Study'],
+        ])
+          answer(system: {'title': 'S', 'purpose': 'P', 'habits': bad}),
         answer(tasks: <Object>[]),
         answer(tasks: task('Read', '30', 0)),
         answer(tasks: task('Read', 30, -1)),
@@ -177,8 +216,12 @@ void main() {
     for (final task in added.tasks) {
       expect(task.goalId, 'trek');
       expect(task.milestoneId, added.milestones.first.id);
-      expect(task.effortId, added.system!.id);
+      expect(task.effortId, isNull, reason: 'a system is not a task list');
     }
+    final routine = added.habits.single;
+    expect(routine.effortId, added.system!.id);
+    expect(routine.days, {1, 4});
+    expect(routine.area, LifeArea.exploration);
     final ids = [
       added.system!.id,
       for (final m in added.milestones) m.id,
@@ -190,6 +233,20 @@ void main() {
       isTrue,
       reason: 'the suggested order stays',
     );
+  });
+
+  test('a routine for a system adds its habits there, and nothing else', () {
+    final added = whatToAdd(
+      testPlan,
+      testGoals[0],
+      now: testNow,
+      newId: () => 'x',
+      into: 'mine',
+    );
+    expect(added.milestones, isEmpty);
+    expect(added.tasks, isEmpty);
+    expect(added.system, isNull);
+    expect(added.habits.single.effortId, 'mine');
   });
 
   test('a goal with milestones gets tasks for its own next one', () {
@@ -315,12 +372,14 @@ void main() {
         'read',
         milestones: [added.milestones.first],
         system: added.system,
+        habits: added.habits,
         tasks: [added.tasks.first],
       );
       final goal = (await LocalGoalRepository(database).all()).first;
       expect(goal.milestones, hasLength(5));
       expect(goal.doneCount, 2, reason: 'progress is kept');
       expect(await LocalEffortRepository(database).all(), hasLength(1));
+      expect(await LocalHabitRepository(database).all(), hasLength(1));
     });
 
     test('for a goal that is gone saves nothing at all', () async {
@@ -335,11 +394,13 @@ void main() {
           'gone',
           milestones: added.milestones,
           system: added.system,
+          habits: added.habits,
           tasks: added.tasks,
         ),
         throwsStateError,
       );
       expect(await LocalEffortRepository(database).all(), isEmpty);
+      expect(await LocalHabitRepository(database).all(), isEmpty);
       expect(await LocalTaskRepository(database).all(), isEmpty);
     });
   });
@@ -385,14 +446,19 @@ void main() {
 
     await tap(tester, find.text('Use this plan'));
     expect(find.text('0 of 2 milestones'), findsOneWidget);
-    expect(find.text('Study block'), findsWidgets);
+    await tap(tester, find.text('Evening study'));
+    expect(find.text('Mon, Thu. 1 h'), findsOneWidget);
+    expect(find.text('0 of 2 this week'), findsWidgets);
+    expect(find.text('1. Learn one topic'), findsOneWidget);
+    expect(find.text('Tasks'), findsNothing);
     await go(tester, Destination.home.path);
+    expect(find.text('Study one topic'), findsOneWidget);
     expect(find.text('Start with “Read the exam guide”'), findsOneWidget);
     expect(planner.asked, hasLength(1));
 
     final tasks = await LocalTaskRepository(database).all();
     expect(tasks, hasLength(2));
-    expect(tasks.every((Task task) => task.effortId != null), isTrue);
+    expect(tasks.every((Task task) => task.effortId == null), isTrue);
   });
 
   testWidgets('only what is kept is saved', (tester) async {
@@ -404,7 +470,11 @@ void main() {
       database: await memoryDatabase(),
     );
     await addGoal(tester);
-    for (final title in ['Watch lesson one', 'Study block', 'Main services']) {
+    for (final title in [
+      'Watch lesson one',
+      'Study one topic',
+      'Main services',
+    ]) {
       await tap(tester, find.text(title));
     }
     await tap(tester, find.text('Use this plan'));
@@ -415,6 +485,43 @@ void main() {
     expect(task.title, 'Read the exam guide');
     expect(task.effortId, isNull);
     expect(task.milestoneId, goal.milestones.single.id);
+  });
+
+  testWidgets('a system without a routine can have one suggested', (
+    tester,
+  ) async {
+    final planner = FakePlanner((_) async => testPlan);
+    final database = await pumpApp(
+      tester,
+      size: tall,
+      vault: FakeVault(key: testKey),
+      planner: planner,
+    );
+    await go(tester, AppRoutes.effort('practice'));
+    expect(find.text('No routine yet'), findsWidgets);
+    await tap(tester, find.text('Suggest a routine'));
+    expect(planner.asked.single.id, 'swim');
+    expect(find.text('First tasks'), findsNothing);
+    expect(find.text('Milestones'), findsNothing);
+
+    await tap(tester, find.text('Use this routine'));
+    // Back on the system, which now runs.
+    expect(find.text('Swimming practice'), findsOneWidget);
+    expect(find.text('Study one topic'), findsOneWidget);
+    expect(find.text('On a hard day'), findsOneWidget);
+    expect(
+      (await LocalHabitRepository(database).all()).single.effortId,
+      'practice',
+    );
+    expect(
+      (await LocalEffortRepository(database).all()).length,
+      testEfforts.length,
+      reason: 'no second system',
+    );
+    expect(
+      (await LocalGoalRepository(database).all())[1].milestones,
+      hasLength(2),
+    );
   });
 
   testWidgets('no thanks saves nothing, and the goal stays', (tester) async {

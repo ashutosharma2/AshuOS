@@ -32,7 +32,9 @@ abstract final class AppRoutes {
       '${Destination.goals.path}/${Uri.encodeComponent(id)}';
 
   /// The suggested plan for a goal.
-  static String goalPlan(String id) => '${goal(id)}/plan';
+  static String goalPlan(String id, {String? systemId}) => systemId == null
+      ? '${goal(id)}/plan'
+      : '${goal(id)}/plan?system=${Uri.encodeQueryComponent(systemId)}';
 
   /// A project or a system.
   static String effort(String id) =>
@@ -82,6 +84,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                             builder: (_, state) => Scaffold(
                               body: PlanScreen(
                                 goalId: state.pathParameters['id']!,
+                                systemId: state.uri.queryParameters['system'],
                               ),
                             ),
                           ),

@@ -1,6 +1,5 @@
 import '../../../shared/utils/dates.dart';
 import '../../plan/domain/day_plan.dart';
-import '../../tasks/domain/task.dart';
 
 /// How many mornings are prepared ahead. The device sends them by itself, so
 /// after this many days without opening the app they stop (ADR-009).
@@ -91,10 +90,7 @@ WakeUpMessage? messageFor(
   DateTime at, {
   required bool showDetails,
 }) {
-  final open = [
-    for (final task in [...plan.today.first, ...plan.today.others])
-      if (!task.isDone) task,
-  ];
+  final open = plan.open;
   if (open.isEmpty && plan.suggestions.isEmpty) return null;
   if (!showDetails) {
     return WakeUpMessage(
@@ -121,13 +117,12 @@ WakeUpMessage? messageFor(
   );
 }
 
-/// What comes after the first task. Two names at most, so it fits.
-String? _then(List<Task> rest) => switch (rest) {
+/// What comes after the first thing. Two names at most, so it fits.
+String? _then(List<String> rest) => switch (rest) {
   [] => null,
-  [final one] => 'Then “${one.title}”.',
-  [final one, final two] => 'Then “${one.title}” and “${two.title}”.',
-  [final one, final two, ...] =>
-    'Then “${one.title}”, “${two.title}” and more.',
+  [final one] => 'Then “$one”.',
+  [final one, final two] => 'Then “$one” and “$two”.',
+  [final one, final two, ...] => 'Then “$one”, “$two” and more.',
 };
 
 /// Shown when trying it out before there is anything to say.

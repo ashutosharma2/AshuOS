@@ -100,16 +100,10 @@ void main() {
     final done = testTask('a', completedAt: testNow);
     final open = testTask('b');
 
-    test('a project counts towards its end, a system does not', () {
-      const project = EffortKind.project;
-      const system = EffortKind.system;
-      expect(tasksNote(project, []), 'No tasks yet');
-      expect(tasksNote(project, [open]), '0 of 1 task done');
-      expect(tasksNote(project, [done, open]), '1 of 2 tasks done');
-      expect(tasksNote(system, []), 'No tasks yet');
-      expect(tasksNote(system, [done, open]), '1 task to do');
-      expect(tasksNote(system, [open, open]), '2 tasks to do');
-      expect(tasksNote(system, [done]), 'Nothing to do right now');
+    test('a project counts towards its end', () {
+      expect(tasksNote([]), 'No tasks yet');
+      expect(tasksNote([open]), '0 of 1 task done');
+      expect(tasksNote([done, open]), '1 of 2 tasks done');
     });
 
     test('ending and reopening keeps everything else', () {

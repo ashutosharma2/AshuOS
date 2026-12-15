@@ -1,5 +1,6 @@
 import 'package:ashuos/features/efforts/domain/effort.dart';
 import 'package:ashuos/features/goals/domain/goal.dart';
+import 'package:ashuos/features/habits/domain/habit.dart';
 import 'package:ashuos/features/tasks/domain/task.dart';
 import 'package:ashuos/shared/models/life_area.dart';
 
@@ -174,3 +175,28 @@ final testTasks = [
     createdMinute: 6,
   ),
 ];
+
+/// A habit planned for Mondays, Tuesdays, Thursdays and Saturdays unless told
+/// otherwise. [testNow] is a Thursday.
+Habit testHabit(
+  String id, {
+  String? title,
+  Set<int> days = const {1, 2, 4, 6},
+  String? effortId,
+  int? minutes,
+  List<String> steps = const [],
+  String smallVersion = '',
+  List<DateTime> doneOn = const [],
+  int createdMinute = 0,
+}) => Habit(
+  id: id,
+  title: title ?? 'Habit $id',
+  area: LifeArea.physical,
+  days: days,
+  effortId: effortId,
+  minutes: minutes,
+  steps: steps,
+  smallVersion: smallVersion,
+  createdAt: DateTime(2026, 11, 1, 9, createdMinute),
+  doneOn: {for (final day in doneOn) day: day.add(const Duration(hours: 12))},
+);

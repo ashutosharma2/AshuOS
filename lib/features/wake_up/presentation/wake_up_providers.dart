@@ -8,6 +8,7 @@ import '../../../core/utils/moment.dart';
 import '../../../shared/utils/dates.dart';
 import '../../efforts/presentation/effort_providers.dart';
 import '../../goals/presentation/goal_providers.dart';
+import '../../habits/presentation/habit_providers.dart';
 import '../../history/presentation/history_providers.dart';
 import '../../plan/domain/day_plan.dart';
 import '../../plan/presentation/plan_providers.dart';
@@ -67,6 +68,7 @@ final wakeUpMessagesProvider = FutureProvider<List<WakeUpMessage>>((ref) async {
   final tasksLater = ref.watch(tasksProvider.future);
   final goalsLater = ref.watch(goalsProvider.future);
   final effortsLater = ref.watch(effortsProvider.future);
+  final habitsLater = ref.watch(habitsProvider.future);
   final historyLater = ref.watch(historyProvider.future);
   final skippedLater = ref.watch(skipsProvider.future);
 
@@ -74,6 +76,7 @@ final wakeUpMessagesProvider = FutureProvider<List<WakeUpMessage>>((ref) async {
   final tasks = await tasksLater;
   final goals = await goalsLater;
   final efforts = await effortsLater;
+  final habits = await habitsLater;
   final history = await historyLater;
   final skipped = await skippedLater;
 
@@ -84,6 +87,7 @@ final wakeUpMessagesProvider = FutureProvider<List<WakeUpMessage>>((ref) async {
           tasks: tasks,
           goals: goals,
           efforts: efforts,
+          habits: habits,
           history: history,
           // A skip is for its own day only.
           skipped: dateOnly(morning) == dateOnly(now) ? skipped : const {},

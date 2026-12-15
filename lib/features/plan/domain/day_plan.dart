@@ -1,6 +1,7 @@
 import '../../../shared/utils/dates.dart';
 import '../../efforts/domain/effort.dart';
 import '../../goals/domain/goal.dart';
+import '../../habits/domain/habit.dart';
 import '../../history/domain/done_entry.dart';
 import '../../tasks/domain/duration_text.dart';
 import '../../tasks/domain/task.dart';
@@ -63,24 +64,33 @@ class DayPlan {
     required List<Task> tasks,
     required List<Goal> goals,
     required List<Effort> efforts,
+    required List<Habit> habits,
     required List<DoneEntry> history,
     required Set<String> skipped,
     required DateTime now,
-  }) : today = TodayTasks(tasks, now),
+  }) : _day = dateOnly(now),
+       today = TodayTasks(tasks, now),
        nextMilestones = [
          for (final goal in goals)
            if (!goal.isDone)
              if (goal.next case final next?) (goal, next),
        ],
-       hasNothing = tasks.isEmpty && goals.isEmpty {
+       hasNothing = tasks.isEmpty && goals.isEmpty && habits.isEmpty {
+    final running = _runningHabits(habits, efforts, goals);
+    routines = [
+      for (final habit in running)
+        if (habit.isForDay(_day)) habit,
+    ];
     suggestions = _suggest(
       today,
+      routines,
+      _goalsWithRoutine(running, efforts),
       tasks,
       goals,
       efforts,
       history,
       skipped,
-      dateOnly(now),
+      _day,
     );
     final suggested = {for (final suggestion in suggestions) suggestion.key};
     anyDay = [
@@ -89,7 +99,11 @@ class DayPlan {
     ];
   }
 
+  final DateTime _day;
   final TodayTasks today;
+
+  /// The habits that belong to today, done or not.
+  late final List<Habit> routines;
   late final List<Suggestion> suggestions;
 
   /// Tasks without a day that are not among the suggestions.
@@ -101,19 +115,25 @@ class DayPlan {
   /// Whether there is nothing in the app to plan with yet.
   final bool hasNothing;
 
+  /// What is still to do today, in order: tasks, then routines.
+  List<String> get open => [
+    for (final task in today.first.followedBy(today.others))
+      if (!task.isDone) task.title,
+    for (final habit in routines)
+      if (!habit.isDoneOn(_day)) habit.title,
+  ];
+
+  int get _total => today.total + routines.length;
+
   /// The day in two short lines.
   ({String title, String detail}) get brief {
-    final open = today.first
-        .followedBy(today.others)
-        .where((task) => !task.isDone)
-        .firstOrNull;
-    if (open != null) {
-      return (title: 'Start with “${open.title}”', detail: _progress);
+    if (open.firstOrNull case final next?) {
+      return (title: 'Start with “$next”', detail: _progress);
     }
-    if (today.total > 0) {
+    if (_total > 0) {
       return (
         title: 'That is everything for today',
-        detail: today.total == 1 ? 'Done.' : 'All ${today.total} done.',
+        detail: _total == 1 ? 'Done.' : 'All $_total done.',
       );
     }
     return suggestions.isEmpty
@@ -130,19 +150,55 @@ class DayPlan {
   }
 
   String get _progress {
-    final total = today.total;
-    final left = today.minutesLeft;
-    final about = today.someUnknown ? 'at least' : 'about';
-    if (today.doneCount == 0) {
-      final count = total == 1 ? '1 thing today' : '$total things today';
+    final waiting = routines.where((habit) => !habit.isDoneOn(_day));
+    final left = waiting.fold(
+      today.minutesLeft,
+      (total, habit) => total + (habit.minutes ?? 0),
+    );
+    final someUnknown =
+        today.someUnknown || waiting.any((habit) => habit.minutes == null);
+    final done = _total - open.length;
+    final about = someUnknown ? 'at least' : 'about';
+    if (done == 0) {
+      final count = _total == 1 ? '1 thing today' : '$_total things today';
       return left == 0 ? '$count.' : '$count, $about ${durationText(left)}.';
     }
-    final done = '${today.doneCount} of $total done.';
+    final progress = '$done of $_total done.';
     return left == 0
-        ? done
-        : '$done ${about[0].toUpperCase()}${about.substring(1)} '
+        ? progress
+        : '$progress ${about[0].toUpperCase()}${about.substring(1)} '
               '${durationText(left)} left.';
   }
+}
+
+/// Habits that are still going. A stopped system's habits rest with it, and so
+/// do those of a finished goal.
+List<Habit> _runningHabits(
+  List<Habit> habits,
+  List<Effort> efforts,
+  List<Goal> goals,
+) {
+  final resting = {
+    for (final effort in efforts)
+      if (!effort.isOpen ||
+          goals.any((goal) => goal.id == effort.goalId && goal.isDone))
+        effort.id,
+  };
+  return [
+    for (final habit in habits)
+      if (!resting.contains(habit.effortId)) habit,
+  ];
+}
+
+/// The goals these habits work towards, through their systems.
+Map<String, Set<String>> _goalsWithRoutine(
+  List<Habit> habits,
+  List<Effort> efforts,
+) {
+  final goalOf = {for (final effort in efforts) effort.id: effort.goalId};
+  return {
+    for (final habit in habits) habit.id: {?goalOf[habit.effortId]},
+  };
 }
 
 /// How strongly something is suggested, the strongest first (ADR-008).
@@ -159,6 +215,8 @@ typedef _Candidate = ({
 
 List<Suggestion> _suggest(
   TodayTasks today,
+  List<Habit> routines,
+  Map<String, Set<String>> goalsOfHabit,
   List<Task> tasks,
   List<Goal> goals,
   List<Effort> efforts,
@@ -168,7 +226,10 @@ List<Suggestion> _suggest(
 ) {
   final planned = [...today.first, ...today.others];
   final room =
-      fullDay - planned.length - today.anyDay.where((t) => t.isDone).length;
+      fullDay -
+      planned.length -
+      routines.length -
+      today.anyDay.where((t) => t.isDone).length;
   if (room <= 0) return const [];
 
   final goalById = {for (final goal in goals) goal.id: goal};
@@ -194,12 +255,17 @@ List<Suggestion> _suggest(
               date,
             ),
     for (final goal in goals)
-      if (_needsStep(goal, tasks)) _forStep(goal, quiet[goal.id]),
+      if (_needsStep(goal, tasks) &&
+          !goalsOfHabit.values.any((goals) => goals.contains(goal.id)))
+        _forStep(goal, quiet[goal.id]),
   ]..removeWhere((c) => skipped.contains(c.suggestion.key));
   candidates.sort(_compare);
 
   final chosen = <_Candidate>[];
-  final goalsInPlay = {for (final task in planned) ?task.goalId};
+  final goalsInPlay = {
+    for (final task in planned) ?task.goalId,
+    for (final habit in routines) ...?goalsOfHabit[habit.id],
+  };
   bool isStep(_Candidate c) => c.suggestion is StepSuggestion;
 
   // Best first, but a goal only gets a second place once the others had one,

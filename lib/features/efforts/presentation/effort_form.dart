@@ -117,7 +117,10 @@ class _EffortFormState extends ConsumerState<_EffortForm>
       context,
       title: 'Delete this ${effort.kind.label.toLowerCase()}?',
       message: [
-        '“${effort.title}” will be gone for good. Its tasks stay.',
+        _isProject
+            ? '“${effort.title}” will be gone for good. Its tasks stay.'
+            : '“${effort.title}” and its habits will be gone for good. Its '
+                  'tasks stay, and your history keeps what you did.',
         if (_isProject && !effort.isOpen)
           'Your history keeps that you finished it.',
       ].join(' '),

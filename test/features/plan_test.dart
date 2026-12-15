@@ -1,6 +1,7 @@
 import 'package:ashuos/core/router/destinations.dart';
 import 'package:ashuos/features/efforts/domain/effort.dart';
 import 'package:ashuos/features/goals/domain/goal.dart';
+import 'package:ashuos/features/habits/domain/habit.dart';
 import 'package:ashuos/features/history/domain/done_entry.dart';
 import 'package:ashuos/features/plan/data/local_skip_repository.dart';
 import 'package:ashuos/features/plan/domain/day_plan.dart';
@@ -46,12 +47,14 @@ DayPlan plan({
   List<Task> tasks = const [],
   List<Goal> goals = const [],
   List<Effort> efforts = const [],
+  List<Habit> habits = const [],
   List<DoneEntry> history = const [],
   Set<String> skipped = const {},
 }) => DayPlan(
   tasks: tasks,
   goals: goals,
   efforts: efforts,
+  habits: habits,
   history: history,
   skipped: skipped,
   now: testNow,

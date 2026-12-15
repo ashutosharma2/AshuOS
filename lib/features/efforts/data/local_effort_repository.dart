@@ -1,6 +1,7 @@
 import 'package:sembast/sembast.dart';
 
 import '../../../core/storage/app_database.dart';
+import '../../habits/data/local_habit_repository.dart';
 import '../../history/data/history_store.dart';
 import '../../history/domain/done_entry.dart';
 import '../../tasks/data/change_tasks.dart';
@@ -42,16 +43,24 @@ class LocalEffortRepository implements EffortRepository {
       Filter.equals('effortId', id),
       (task) => {...task, 'effortId': null},
     );
+    for (final habit in await habitsIn(transaction, id)) {
+      await Stores.habits.record(habit.id).delete(transaction);
+    }
     await Stores.efforts.record(id).delete(transaction);
   });
 }
 
-/// Saves a project or system together with its place in the history.
+/// Saves a project or system together with its place in the history. Its
+/// habits' places follow it to its goal.
 Future<void> putEffort(Transaction transaction, Effort effort) async {
   await Stores.efforts
       .record(effort.id)
       .put(transaction, effortToRecord(effort));
-  await matchHistory(transaction, historyOfEffort(effort));
+  await matchHistory(transaction, {
+    ...historyOfEffort(effort),
+    for (final habit in await habitsIn(transaction, effort.id))
+      ...historyOfHabit(habit, effort.goalId),
+  });
 }
 
 /// Takes the goal away from its projects and systems.

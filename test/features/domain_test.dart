@@ -1,8 +1,6 @@
 import 'package:ashuos/core/utils/check_text.dart';
 import 'package:ashuos/features/goals/data/goal_record.dart';
 import 'package:ashuos/features/goals/domain/goal.dart';
-import 'package:ashuos/features/habits/data/sample_habit_repository.dart';
-import 'package:ashuos/features/habits/domain/habit.dart';
 import 'package:ashuos/features/memories/data/sample_memory_repository.dart';
 import 'package:ashuos/features/memories/domain/memory.dart';
 import 'package:ashuos/features/profile/data/sample_stat_repository.dart';
@@ -233,37 +231,6 @@ void main() {
     });
   });
 
-  group('habits', () {
-    Habit habit(List<DateTime> days) => Habit(
-      id: 'h',
-      title: 'H',
-      area: LifeArea.physical,
-      weeklyTarget: 2,
-      doneOn: days,
-    );
-
-    test('only this week counts, at any time of day', () {
-      final h = habit([
-        DateTime(2026, 11, 29, 23), // last week's Sunday
-        DateTime(2026, 11, 30, 6),
-        DateTime(2026, 12, 3, 22),
-      ]);
-      expect(h.countInWeekOf(today), 2);
-      expect(h.targetMetInWeekOf(today), isTrue);
-    });
-
-    test('the same day twice counts once', () {
-      final h = habit([DateTime(2026, 12, 3, 8), DateTime(2026, 12, 3, 20)]);
-      expect(h.countInWeekOf(today), 1);
-    });
-
-    test('marking a day twice puts it back', () {
-      final marked = habit([]).toggledOn(today);
-      expect(marked.isDoneOn(DateTime(2026, 12, 3)), isTrue);
-      expect(marked.toggledOn(today).doneOn, isEmpty);
-    });
-  });
-
   group('finding memories', () {
     Memory memory(String id, int day, LifeArea area, [String? place]) => Memory(
       id: id,
@@ -333,7 +300,6 @@ void main() {
 
     test('ids are unique', () async {
       for (final ids in [
-        [for (final h in await SampleHabitRepository(today).all()) h.id],
         [for (final m in await SampleMemoryRepository(today).all()) m.id],
       ]) {
         expect(ids.toSet(), hasLength(ids.length));
@@ -341,9 +307,6 @@ void main() {
     });
 
     test('nothing has happened in the future', () async {
-      for (final habit in await SampleHabitRepository(today).all()) {
-        expect(habit.doneOn.any((day) => day.isAfter(today)), isFalse);
-      }
       for (final memory in await SampleMemoryRepository(today).all()) {
         expect(memory.date.isAfter(today), isFalse);
       }

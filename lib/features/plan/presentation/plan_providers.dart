@@ -5,6 +5,7 @@ import '../../../core/utils/moment.dart';
 import '../../../shared/utils/dates.dart';
 import '../../efforts/presentation/effort_providers.dart';
 import '../../goals/presentation/goal_providers.dart';
+import '../../habits/presentation/habit_providers.dart';
 import '../../history/presentation/history_providers.dart';
 import '../../tasks/presentation/task_providers.dart';
 import '../data/local_skip_repository.dart';
@@ -41,12 +42,14 @@ final dayPlanProvider = FutureProvider<DayPlan>((ref) async {
   final tasks = ref.watch(tasksProvider.future);
   final goals = ref.watch(goalsProvider.future);
   final efforts = ref.watch(effortsProvider.future);
+  final habits = ref.watch(habitsProvider.future);
   final history = ref.watch(historyProvider.future);
   final skipped = ref.watch(skipsProvider.future);
   return DayPlan(
     tasks: await tasks,
     goals: await goals,
     efforts: await efforts,
+    habits: await habits,
     history: await history,
     skipped: await skipped,
     now: now,
@@ -60,6 +63,7 @@ void retryPlan(WidgetRef ref) {
     ..invalidate(tasksProvider)
     ..invalidate(goalsProvider)
     ..invalidate(effortsProvider)
+    ..invalidate(habitsProvider)
     ..invalidate(historyProvider)
     ..invalidate(skipsProvider)
     ..invalidate(dayPlanProvider);

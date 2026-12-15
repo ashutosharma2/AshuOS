@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/storage/app_database.dart';
 import '../../efforts/presentation/effort_providers.dart';
 import '../../goals/presentation/goal_providers.dart';
+import '../../habits/presentation/habit_providers.dart';
 import '../../tasks/presentation/task_providers.dart';
 import '../data/history_store.dart';
 import '../domain/done_entry.dart';
@@ -24,7 +25,8 @@ class HistoryNotifier extends AsyncNotifier<List<DoneEntry>> {
     ref
       ..watch(tasksProvider)
       ..watch(goalsProvider)
-      ..watch(effortsProvider);
+      ..watch(effortsProvider)
+      ..watch(habitsProvider);
     return (await ref.watch(historyRepositoryProvider.future)).all();
   }
 
@@ -34,7 +36,8 @@ class HistoryNotifier extends AsyncNotifier<List<DoneEntry>> {
     final tasks = await ref.read(tasksProvider.future);
     final goals = await ref.read(goalsProvider.future);
     final efforts = await ref.read(effortsProvider.future);
-    if (!placesOf(tasks, goals, efforts).contains(entry.key)) {
+    final habits = await ref.read(habitsProvider.future);
+    if (!placesOf(tasks, goals, efforts, habits).contains(entry.key)) {
       await ref.read(changeQueueProvider).run(() async {
         await (await ref.read(historyRepositoryProvider.future)).remove(entry);
       });
@@ -48,6 +51,9 @@ class HistoryNotifier extends AsyncNotifier<List<DoneEntry>> {
         await ref
             .read(goalsProvider.notifier)
             .edit(entry.id, (goal) => goal.finished(null));
+      case DoneKind.habit:
+        final (habitId, day) = habitDayOf(entry);
+        await ref.read(habitsProvider.notifier).tick(habitId, day, done: false);
       case DoneKind.project:
         await ref
             .read(effortsProvider.notifier)

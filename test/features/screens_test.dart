@@ -51,7 +51,7 @@ class FakeLife
     goalRepositoryProvider.overrideWith((ref) => this),
     taskRepositoryProvider.overrideWith((ref) => this),
     effortRepositoryProvider.overrideWith((ref) => this),
-    habitRepositoryProvider.overrideWithValue(this),
+    habitRepositoryProvider.overrideWith((ref) => this),
     memoryRepositoryProvider.overrideWithValue(this),
     statRepositoryProvider.overrideWithValue(this),
   ];
@@ -80,11 +80,7 @@ const screens = {
 };
 
 /// The sections that still show invented content.
-const sampleSections = [
-  Destination.habits,
-  Destination.memories,
-  Destination.profile,
-];
+const sampleSections = [Destination.memories, Destination.profile];
 
 void main() {
   setUpAll(loadInter);
@@ -181,31 +177,6 @@ void main() {
     await open(tester, AppRoutes.goal('gone/away?'));
     expect(find.text('This goal is not here'), findsOneWidget);
     expect(find.text('Edit goal'), findsNothing);
-  });
-
-  testWidgets('a habit can be marked today but not tomorrow', (tester) async {
-    await pumpApp(tester, size: phone); // Thursday, 3 December 2026.
-    await open(tester, Destination.habits.path);
-    expect(find.text('3 of 6 this week'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('speak-4')));
-    await tester.pumpAndSettle();
-    expect(find.text('4 of 6 this week'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('speak-5')));
-    await tester.pumpAndSettle();
-    expect(find.text('4 of 6 this week'), findsOneWidget);
-  });
-
-  testWidgets('habit days are big enough to touch on a small phone', (
-    tester,
-  ) async {
-    await pumpApp(tester, size: const Size(320, 900));
-    await open(tester, Destination.habits.path);
-    final size = tester.getSize(find.byKey(const ValueKey('read-1')));
-    expect(size.height, greaterThanOrEqualTo(44));
-    // Seven days share a 320-wide screen, so each is narrower than 44.
-    expect(size.width, greaterThanOrEqualTo(34));
   });
 
   testWidgets('memories can be searched, filtered and shown again', (

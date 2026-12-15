@@ -6,6 +6,7 @@ import '../../../shared/utils/new_id.dart';
 import '../../efforts/presentation/effort_providers.dart';
 import '../../goals/domain/goal.dart';
 import '../../goals/presentation/goal_providers.dart';
+import '../../habits/presentation/habit_providers.dart';
 import '../../tasks/presentation/task_providers.dart';
 import '../data/api_planner.dart';
 import '../data/device_key_vault.dart';
@@ -68,8 +69,9 @@ class GoalPlanNotifier extends Notifier<AsyncValue<GoalPlan>?> {
     );
   }
 
-  /// Adds the chosen parts to the goal.
-  Future<void> use(GoalPlan chosen) async {
+  /// Adds the chosen parts to the goal, or only the routine to the system
+  /// [into].
+  Future<void> use(GoalPlan chosen, {String? into}) async {
     final goals = await ref.read(goalsProvider.future);
     final goal = goals.firstWhere((goal) => goal.id == goalId);
     final added = whatToAdd(
@@ -77,18 +79,21 @@ class GoalPlanNotifier extends Notifier<AsyncValue<GoalPlan>?> {
       goal,
       now: ref.read(clockProvider)(),
       newId: newId,
+      into: into,
     );
     await ref.read(changeQueueProvider).run(() async {
       await (await ref.read(planRepositoryProvider.future)).add(
         goalId,
         milestones: added.milestones,
         system: added.system,
+        habits: added.habits,
         tasks: added.tasks,
       );
     });
     ref
       ..invalidate(goalsProvider)
       ..invalidate(effortsProvider)
+      ..invalidate(habitsProvider)
       ..invalidate(tasksProvider);
     state = null;
   }
