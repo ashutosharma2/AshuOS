@@ -22,9 +22,9 @@ Planned. Everything follows one chain:
 | Phase | | |
 |---|---|---|
 | A Design foundation | ✅ | The app, Inter, colours, reusable parts, and five sections with navigation for phone, tablet and computer |
-| B Application shell | ✅ | All five sections. Habits, Memories and Profile still show sample content, clearly marked |
-| C Goals and tasks | ⏳ | Built: goals, milestones, projects, systems and tasks, saved on the device, and a history of what was finished. Waiting: real habits, vision items |
-| D Daily planner | ⏳ | Built: Home says where to start and suggests up to three things a day, with reasons. One notification each morning brings it, on iPhone and Mac. It arrives on a real iPhone. A new goal gets a suggested plan from an AI, with my own key. Next: the first real plans |
+| B Application shell | ✅ | All five sections. Memories and Profile still show sample content, clearly marked |
+| C Goals and tasks | ⏳ | Built: goals, milestones, projects and tasks, systems that run on habits, a month habit tracker across every area of life, all saved on the device, and a history of what was finished. Waiting: vision items |
+| D Daily planner | ⏳ | Built: Home says where to start, lists today's habits with their steps, and suggests up to three things a day, with reasons. One notification each morning brings it, on iPhone and Mac. It arrives on a real iPhone. A new goal gets a suggested plan from an AI, with my own key, including a routine of habits. Next: the first real plans |
 | E Character stats | | Eight areas of development |
 | F Contribution grid | | A year of real activity |
 | G Recaps | | Daily, weekly, monthly |
@@ -44,8 +44,8 @@ flowchart LR
     Shell --> Home & Goals & Habits & Memories & Profile
     Profile --> Gallery["Design system"] & History
     Home & Goals & Habits & Memories & Profile & History --> Repos["Repositories"]
-    Repos --> Saved[("Saved on the device<br/>goals, projects, systems,<br/>tasks, history")]
-    Repos --> Sample["Sample content<br/>habits, memories, stats"]
+    Repos --> Saved[("Saved on the device<br/>goals, projects, systems,<br/>habits, tasks, history")]
+    Repos --> Sample["Sample content<br/>memories, stats"]
     Repos -.-> Supabase[("Supabase, phase K")]
 
     class Supabase planned
@@ -66,6 +66,7 @@ flowchart LR
 | [008](docs/adr/008-the-morning-plan.md) | Up to three suggestions a day, each with a reason | Says what to do without deciding for me, and deadlines can't crowd out long-term goals |
 | [009](docs/adr/009-the-morning-notification.md) | The device sends one notification each morning, prepared ahead | Works with the app closed, without a server, and never nags |
 | [010](docs/adr/010-plans-for-goals.md) | An AI suggests a plan for each goal, with my own key | Plain rules can't plan every goal, and only the goal itself is sent |
+| [011](docs/adr/011-systems-run-on-habits.md) | A system runs on habits, and every habit has a place in one month grid | A system keeps going each week, and a missed day is never punished |
 
 ## Repository layout
 

@@ -12,3 +12,4 @@
 - 2026-12-14 (fifth entry): Home offers the morning notification, after it stayed silent on the iPhone because nobody had switched it on. 278 tests pass. Learned that a feature nobody finds is the same as one that's missing.
 - 2026-12-14 (sixth entry): The first notification arrived on the iPhone.
 - 2026-12-14 (seventh entry): A new goal gets a suggested plan from an AI, with my own key. The first real plan was refused over one long name, then fixed. 316 tests pass. Learned to test the free option before paying, and to check everything an AI sends back.
+- 2026-12-15: Systems run on habits: days, steps for each time, a small version for hard days, shown on Home and in the morning notification. A month grid tracks every habit by area of life, like the paper tracker. 345 tests pass. Learned that something that repeats needs its own kind of record, not a list of tasks.

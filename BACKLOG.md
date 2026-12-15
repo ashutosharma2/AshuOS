@@ -5,7 +5,7 @@ Work in order. A phase starts when the one before it works and is tested.
 ## Questions to settle
 
 - [x] **Saving on the device.** Settled: from phase C, with sembast (ADR-005)
-- [ ] **Habits** are a main section but belong to no phase. Suggested: phase C, after the morning plan. A habit can sit inside a system (ADR-007)
+- [x] **Habits.** Settled: built in phase C, and a system runs on its habits (ADR-011)
 - [ ] **Memories** (H) come after recaps (G), which use them. Suggested: swap them
 - [ ] **Earlier modules.** The academics, finance and career trackers and the five hobby pages aren't in the new spec. Parked under Later, not dropped
 - [ ] **Stat weights.** The example adds up to 100% without Financial Literacy. Decide what it starts with
@@ -35,6 +35,9 @@ Work in order. A phase starts when the one before it works and is tested.
 - [x] One history that the grid, stats and recaps will all read, with no double counting and a way to correct mistakes (ADR-006)
 - [ ] Correct the day something was finished, such as ticking yesterday's task this morning
 - [x] Projects and systems: create, edit, finish or stop, delete, with tasks (ADR-007)
+- [x] Habits: days, how long, steps for each time, a small version for hard days, inside a system or on their own; ticked on Home, on the habit and in a month grid by area of life (ADR-011)
+- [ ] Numbers to track, such as weight, with a graph
+- [ ] A reminder for each habit, at its own time
 - [ ] Vision items
 - [ ] Goals: importance. Milestones: target dates and their own order
 - [ ] Tasks: postpone, cancel, deadlines, and which must come first

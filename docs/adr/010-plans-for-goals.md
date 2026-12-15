@@ -40,6 +40,8 @@ Alternatives considered:
 - Plans can still be wrong, and the page says so.
 - The target date isn't considered, because it isn't sent.
 
+Since 2026-12-15 the system comes with its habits: days, steps and a small version for hard days ([ADR-011](011-systems-run-on-habits.md)).
+
 Revisit after ten real plans: how many tasks were kept, and what they really cost.
 
 ## Troubleshooting
