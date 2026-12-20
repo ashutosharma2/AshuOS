@@ -168,14 +168,7 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    VisionBoard(
-                      items,
-                      selectedId: _selected,
-                      onSelect: _select,
-                      onMove: _move,
-                      onPlace: _place,
-                    ),
-                    const SizedBox(height: AppSpacing.compact),
+                    // Above the board, which can grow very tall.
                     const Text(
                       'Tap something to move, resize or tilt it.',
                       style: AppText.secondary,
@@ -194,6 +187,14 @@ class _VisionScreenState extends ConsumerState<VisionScreen> {
                           onPressed: () => _tidyUp(saved),
                         ),
                       ],
+                    ),
+                    const SizedBox(height: AppSpacing.compact),
+                    VisionBoard(
+                      items,
+                      selectedId: _selected,
+                      onSelect: _select,
+                      onMove: _move,
+                      onPlace: _place,
                     ),
                   ],
                 ),

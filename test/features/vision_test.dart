@@ -30,6 +30,17 @@ void main() {
       expect((near.x, near.size, near.angle), (0, minVisionSize, -45));
     });
 
+    test('moving an item changes its place and nothing else', () {
+      final item = testPhoto('a', words: 'The sea', goalId: 'swim');
+      final moved = item.placed(x: 0.1, y: 0.9);
+      expect((moved.x, moved.y), (0.1, 0.9));
+      expect(visionToRecord(moved), {
+        ...visionToRecord(item),
+        'x': 0.1,
+        'y': 0.9,
+      });
+    });
+
     test('the board grows with its lowest item, and is never too short', () {
       expect(boardHeight([]), 1.25);
       expect(boardHeight([testNote('a')]), 1.25);
