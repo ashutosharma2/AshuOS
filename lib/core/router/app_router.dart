@@ -10,6 +10,7 @@ import '../../features/habits/presentation/habits_screen.dart';
 import '../../features/history/presentation/history_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
 import '../../features/memories/presentation/memories_screen.dart';
+import '../../features/numbers/presentation/number_screen.dart';
 import '../../features/planner/presentation/plan_screen.dart';
 import '../../features/planner/presentation/planner_settings_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
@@ -44,6 +45,10 @@ abstract final class AppRoutes {
 
   /// One month of the year at a glance.
   static String month(DateTime month) => '$year/${monthKey(month)}';
+
+  /// One number and its graph.
+  static String number(String id) =>
+      '${Destination.habits.path}/numbers/${Uri.encodeComponent(id)}';
 
   /// A project or a system.
   static String effort(String id) =>
@@ -119,6 +124,15 @@ final routerProvider = Provider<GoRouter>((ref) {
                         ],
                       ),
                     ],
+                    if (item == Destination.habits)
+                      GoRoute(
+                        path: 'numbers/:id',
+                        builder: (_, state) => Scaffold(
+                          body: NumberScreen(
+                            measureId: state.pathParameters['id']!,
+                          ),
+                        ),
+                      ),
                     if (item == Destination.profile) ...[
                       GoRoute(
                         path: 'history',

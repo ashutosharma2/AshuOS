@@ -17,6 +17,8 @@ class AshuTextField extends StatelessWidget {
     this.onSubmitted,
     this.autofocus = false,
     this.isSecret = false,
+    this.keyboardType,
+    this.capitalization = TextCapitalization.sentences,
     super.key,
   });
 
@@ -37,6 +39,10 @@ class AshuTextField extends StatelessWidget {
 
   /// Hides what is typed, and keeps the keyboard from learning it.
   final bool isSecret;
+
+  /// Which keys a phone offers. Letters unless set.
+  final TextInputType? keyboardType;
+  final TextCapitalization capitalization;
 
   @override
   Widget build(BuildContext context) {
@@ -60,7 +66,8 @@ class AshuTextField extends StatelessWidget {
             enableSuggestions: !isSecret,
             textCapitalization: isSecret
                 ? TextCapitalization.none
-                : TextCapitalization.sentences,
+                : capitalization,
+            keyboardType: keyboardType,
             style: AppText.body,
             decoration: InputDecoration(
               hintText: hint,

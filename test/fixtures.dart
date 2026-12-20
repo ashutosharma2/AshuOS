@@ -1,6 +1,7 @@
 import 'package:ashuos/features/efforts/domain/effort.dart';
 import 'package:ashuos/features/goals/domain/goal.dart';
 import 'package:ashuos/features/habits/domain/habit.dart';
+import 'package:ashuos/features/numbers/domain/measure.dart';
 import 'package:ashuos/features/tasks/domain/task.dart';
 import 'package:ashuos/features/vision/domain/vision_item.dart';
 import 'package:ashuos/shared/models/life_area.dart';
@@ -244,4 +245,25 @@ VisionItem testPhoto(
   size: 0.4,
   layer: layer,
   createdAt: DateTime(2026, 12, 1, 9, createdMinute),
+);
+
+/// An invented number. Each value is for a day counted back from [testToday].
+Measure testNumber(
+  String id, {
+  String? title,
+  String unit = 'kg',
+  String? goalId,
+  double? target,
+  Map<int, double> daysAgo = const {},
+}) => Measure(
+  id: id,
+  title: title ?? 'Number $id',
+  unit: unit,
+  goalId: goalId,
+  target: target,
+  createdAt: DateTime(2026, 11, 1, 9),
+  values: {
+    for (final MapEntry(:key, :value) in daysAgo.entries)
+      DateTime(2026, 12, 3 - key): value,
+  },
 );

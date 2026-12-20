@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/storage/app_database.dart';
 import '../../efforts/presentation/effort_providers.dart';
+import '../../numbers/presentation/number_providers.dart';
 import '../../tasks/presentation/task_providers.dart';
 import '../../vision/presentation/vision_providers.dart';
 import '../data/local_goal_repository.dart';
@@ -57,7 +58,8 @@ class GoalsNotifier extends AsyncNotifier<List<Goal>> {
     ref
       ..invalidate(tasksProvider)
       ..invalidate(effortsProvider)
-      ..invalidate(visionProvider);
+      ..invalidate(visionProvider)
+      ..invalidate(measuresProvider);
   }
 
   Future<void> _change(

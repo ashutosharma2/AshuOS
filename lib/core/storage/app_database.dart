@@ -45,6 +45,9 @@ abstract final class Stores {
   /// What each month is about (ADR-012).
   static final months = stringMapStoreFactory.store('months');
 
+  /// Numbers followed over time, with their values (ADR-013).
+  static final numbers = stringMapStoreFactory.store('numbers');
+
   /// Choices about how the app behaves, one record each.
   static final settings = stringMapStoreFactory.store('settings');
 

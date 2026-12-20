@@ -46,6 +46,7 @@ class LocalGoalRepository implements GoalRepository {
       (task) => {...task, 'goalId': null, 'milestoneId': null},
     );
     await _unlink(transaction, Stores.vision, id);
+    await _unlink(transaction, Stores.numbers, id);
     await Stores.goals.record(id).delete(transaction);
   });
 }
