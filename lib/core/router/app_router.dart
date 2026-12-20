@@ -16,6 +16,9 @@ import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/tasks/presentation/tasks_screen.dart';
 import '../../features/vision/presentation/vision_screen.dart';
 import '../../features/wake_up/presentation/wake_up_screen.dart';
+import '../../features/year/domain/month_view.dart';
+import '../../features/year/presentation/month_screen.dart';
+import '../../features/year/presentation/year_screen.dart';
 import '../shell/ashu_shell.dart';
 import '../widgets/ashu_page.dart';
 import '../widgets/ashu_states.dart';
@@ -25,6 +28,7 @@ import 'destinations.dart';
 abstract final class AppRoutes {
   static final tasks = '${Destination.home.path}/tasks';
   static final vision = '${Destination.goals.path}/vision';
+  static final year = '${Destination.goals.path}/year';
   static final history = '${Destination.profile.path}/history';
   static final wakeUp = '${Destination.profile.path}/morning';
   static final planner = '${Destination.profile.path}/plans';
@@ -37,6 +41,9 @@ abstract final class AppRoutes {
   static String goalPlan(String id, {String? systemId}) => systemId == null
       ? '${goal(id)}/plan'
       : '${goal(id)}/plan?system=${Uri.encodeQueryComponent(systemId)}';
+
+  /// One month of the year at a glance.
+  static String month(DateTime month) => '$year/${monthKey(month)}';
 
   /// A project or a system.
   static String effort(String id) =>
@@ -67,10 +74,24 @@ final routerProvider = Provider<GoRouter>((ref) {
                         builder: (_, _) => const Scaffold(body: TasksScreen()),
                       ),
                     if (item == Destination.goals) ...[
-                      // Before the goals, or it would be taken for one.
+                      // Before the goals, or they would be taken for one.
                       GoRoute(
                         path: 'vision',
                         builder: (_, _) => const VisionScreen(),
+                      ),
+                      GoRoute(
+                        path: 'year',
+                        builder: (_, _) => const Scaffold(body: YearScreen()),
+                        routes: [
+                          GoRoute(
+                            path: ':month',
+                            builder: (_, state) => Scaffold(
+                              body: MonthScreen(
+                                monthKey: state.pathParameters['month']!,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                       GoRoute(
                         path: 'work/:id',

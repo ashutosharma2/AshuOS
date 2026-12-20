@@ -42,6 +42,9 @@ abstract final class Stores {
   /// What is on the vision board (ADR-012). The photos are kept beside it.
   static final vision = stringMapStoreFactory.store('vision');
 
+  /// What each month is about (ADR-012).
+  static final months = stringMapStoreFactory.store('months');
+
   /// Choices about how the app behaves, one record each.
   static final settings = stringMapStoreFactory.store('settings');
 

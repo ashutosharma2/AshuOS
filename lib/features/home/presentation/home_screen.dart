@@ -25,6 +25,8 @@ import '../../tasks/presentation/task_form.dart';
 import '../../tasks/presentation/task_list.dart';
 import '../../vision/presentation/vision_strip.dart';
 import '../../wake_up/presentation/wake_up_offer.dart';
+import '../../year/domain/month_view.dart';
+import '../../year/presentation/year_providers.dart';
 import '../domain/greeting.dart';
 
 class HomeScreen extends ConsumerWidget {
@@ -33,9 +35,13 @@ class HomeScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final now = ref.watch(momentProvider);
+    final theme = ref.watch(themesProvider).value?[monthKey(now)];
     return AshuPage(
       title: greetingFor(now),
-      subtitle: MaterialLocalizations.of(context).formatFullDate(now),
+      subtitle: [
+        MaterialLocalizations.of(context).formatFullDate(now),
+        if (theme != null) 'This month: $theme',
+      ].join('\n'),
       actions: [
         AshuButton.primary(
           label: 'Add task',
