@@ -27,13 +27,29 @@ class SkipsNotifier extends AsyncNotifier<Set<String>> {
     return (await ref.watch(skipRepositoryProvider.future)).skippedOn(day);
   }
 
-  Future<void> skip(Suggestion suggestion) => ref.read(changeQueueProvider).run(
-    () async {
-      final repository = await ref.read(skipRepositoryProvider.future);
-      await repository.skip(dateOnly(ref.read(momentProvider)), suggestion.key);
-      state = AsyncData({...await future, suggestion.key});
-    },
+  Future<void> skip(Suggestion suggestion) => _change(
+    (repository, day) => repository.skip(day, suggestion.key),
+    (skips) => {...skips, suggestion.key},
   );
+
+  /// Stops suggesting things today, or starts again.
+  Future<void> closeDay({required bool closed}) => _change(
+    (repository, day) => closed
+        ? repository.skip(day, wholeDay)
+        : repository.unskip(day, wholeDay),
+    (skips) => closed ? {...skips, wholeDay} : skips.difference({wholeDay}),
+  );
+
+  Future<void> _change(
+    Future<void> Function(SkipRepository repository, DateTime day) save,
+    Set<String> Function(Set<String> skips) change,
+  ) => ref.read(changeQueueProvider).run(() async {
+    await save(
+      await ref.read(skipRepositoryProvider.future),
+      dateOnly(ref.read(momentProvider)),
+    );
+    state = AsyncData(change(await future));
+  });
 }
 
 /// Today's plan, worked out again whenever anything it is made from changes.

@@ -128,6 +128,7 @@ abstract final class AppTheme {
       snackBarTheme: const SnackBarThemeData(
         backgroundColor: AppColors.surfaceHover,
         contentTextStyle: AppText.body,
+        actionTextColor: AppColors.accent,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: AppRadii.button),
       ),

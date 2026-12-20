@@ -34,6 +34,9 @@ class StuckTasks implements TaskRepository {
   }
 
   @override
+  Future<void> saveAll(List<Task> tasks) => save(tasks.first);
+
+  @override
   Future<void> delete(String id) async {
     if (stuck) throw StateError('disk full');
   }

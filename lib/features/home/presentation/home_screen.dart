@@ -19,6 +19,7 @@ import '../../../shared/utils/dates.dart';
 import '../../goals/domain/goal.dart';
 import '../../habits/presentation/routine_list.dart';
 import '../../plan/domain/day_plan.dart';
+import '../../plan/presentation/move_rest.dart';
 import '../../plan/presentation/plan_providers.dart';
 import '../../plan/presentation/suggestion_list.dart';
 import '../../tasks/presentation/task_form.dart';
@@ -111,25 +112,38 @@ class _Today extends StatelessWidget {
   }
 }
 
-class _Work extends StatelessWidget {
+class _Work extends ConsumerWidget {
   const _Work(this.plan);
 
   final DayPlan plan;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final today = plan.today;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Brief(plan.brief),
-        for (final (title, list) in [
-          if (today.first.isNotEmpty) ('Do these first', TaskList(today.first)),
+        for (final (title, tasks) in [
+          if (today.first.isNotEmpty) ('Do these first', today.first),
           if (today.others.isNotEmpty)
-            (
-              today.first.isEmpty ? 'Today' : 'Also today',
-              TaskList(today.others),
+            (today.first.isEmpty ? 'Today' : 'Also today', today.others),
+        ]) ...[
+          const SizedBox(height: AppSpacing.section),
+          AshuSectionHeader(title: title),
+          TaskList(tasks),
+        ],
+        if (today.open.isNotEmpty) ...[
+          const SizedBox(height: AppSpacing.micro),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: AshuButton.quiet(
+              label: 'Move the rest to tomorrow',
+              onPressed: () => moveRest(context, ref, today),
             ),
+          ),
+        ],
+        for (final (title, list) in [
           if (plan.routines.isNotEmpty)
             ('Routines', RoutineList(plan.routines)),
           if (plan.suggestions.isNotEmpty)

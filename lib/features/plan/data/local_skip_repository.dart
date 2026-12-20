@@ -20,11 +20,20 @@ class LocalSkipRepository implements SkipRepository {
 
   @override
   Future<void> skip(DateTime day, String key) =>
-      _database.transaction((transaction) async {
-        final keys = await _read(transaction, day);
-        await Stores.skips.delete(transaction);
-        await Stores.skips.record(dayToRecord(day)).put(transaction, {
-          'keys': [...keys, if (!keys.contains(key)) key],
-        });
-      });
+      _change(day, (keys) => {...keys, key});
+
+  @override
+  Future<void> unskip(DateTime day, String key) =>
+      _change(day, (keys) => keys.difference({key}));
+
+  Future<void> _change(
+    DateTime day,
+    Set<String> Function(Set<String> keys) change,
+  ) => _database.transaction((transaction) async {
+    final keys = await _read(transaction, day);
+    await Stores.skips.delete(transaction);
+    await Stores.skips.record(dayToRecord(day)).put(transaction, {
+      'keys': [...change(keys)],
+    });
+  });
 }

@@ -11,6 +11,7 @@ import 'package:ashuos/features/tasks/domain/task.dart';
 import 'package:ashuos/shared/models/life_area.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleState, Size, SizedBox;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:sembast/sembast.dart' hide Finder;
 
 import '../fixtures.dart';
 import '../helpers.dart';
@@ -397,6 +398,8 @@ void main() {
     await skips.skip(testToday, 'task-a');
     expect(await skips.skippedOn(testToday), {'task-a', 'task-b'});
     expect(await skips.skippedOn(tomorrow), isEmpty);
+    await skips.unskip(testToday, 'task-a');
+    expect(await skips.skippedOn(testToday), {'task-b'});
     await skips.skip(tomorrow, 'task-c');
     expect(await skips.skippedOn(tomorrow), {'task-c'});
     expect(await skips.skippedOn(testToday), isEmpty);
@@ -524,6 +527,88 @@ void main() {
     expect(find.text('Suggested for today'), findsOneWidget);
   });
 
+  test('a closed day suggests nothing, and keeps what is planned', () {
+    final tasks = [testTask('a', day: testToday), testTask('b')];
+    expect(keys(plan(tasks: tasks)), ['task-b']);
+    final closed = plan(tasks: tasks, skipped: {wholeDay});
+    expect(closed.suggestions, isEmpty);
+    expect(closed.open, ['Task a']);
+    expect([for (final task in closed.anyDay) task.id], ['b']);
+  });
+
+  group('moving the rest to tomorrow', () {
+    final days = {
+      'late': DateTime(2026, 12, 1),
+      'now': testToday,
+      'done': testToday,
+      'next': DateTime(2026, 12, 8),
+      'any': null,
+    };
+    Future<Database> start(WidgetTester tester, {bool stuck = false}) async {
+      final database = await memoryDatabase(
+        tasks: [
+          testTask('late', day: days['late']),
+          testTask('now', day: days['now'], isPriority: true),
+          testTask('done', day: days['done'], completedAt: testNow),
+          testTask('next', day: days['next']),
+          testTask('any'),
+        ],
+      );
+      await pumpApp(
+        tester,
+        size: tall,
+        database: database,
+        overrides: [
+          if (stuck)
+            skipRepositoryProvider.overrideWith((ref) => _StuckSkips()),
+        ],
+      );
+      return database;
+    }
+
+    Future<Map<String, DateTime?>> saved(Database database) async => {
+      for (final task in await LocalTaskRepository(database).all())
+        task.id: task.day,
+    };
+
+    testWidgets('moves only what is left, and suggests nothing else', (
+      tester,
+    ) async {
+      final database = await start(tester);
+      await tap(tester, find.text('Move the rest to tomorrow'));
+      final tomorrow = DateTime(2026, 12, 4);
+      expect(await saved(database), {
+        ...days,
+        'late': tomorrow,
+        'now': tomorrow,
+      });
+      expect(find.text('2 tasks moved to tomorrow.'), findsOneWidget);
+      expect(find.text('That is everything for today'), findsOneWidget);
+      expect(find.text('Suggested for today'), findsNothing);
+      expect(find.text('Move the rest to tomorrow'), findsNothing);
+
+      await restart(tester, database);
+      expect(find.text('Suggested for today'), findsNothing);
+    });
+
+    testWidgets('can be undone', (tester) async {
+      final database = await start(tester);
+      await tap(tester, find.text('Move the rest to tomorrow'));
+      await expectLater(tester, meetsGuideline(textContrastGuideline));
+      await tap(tester, find.text('Undo'));
+      expect(await saved(database), days);
+      expect(await LocalSkipRepository(database).skippedOn(testToday), isEmpty);
+      expect(find.text('Move the rest to tomorrow'), findsOneWidget);
+    });
+
+    testWidgets('moves nothing when it cannot be saved', (tester) async {
+      final database = await start(tester, stuck: true);
+      await tap(tester, find.text('Move the rest to tomorrow'));
+      expect(find.text('Could not save that. Try again.'), findsOneWidget);
+      expect(await saved(database), days);
+    });
+  });
+
   testWidgets('screen readers hear a suggestion and why', (tester) async {
     final handle = tester.ensureSemantics();
     await pumpApp(
@@ -571,4 +656,7 @@ class _StuckSkips implements SkipRepository {
   @override
   Future<void> skip(DateTime day, String key) async =>
       throw StateError('disk full');
+
+  @override
+  Future<void> unskip(DateTime day, String key) => skip(day, key);
 }
