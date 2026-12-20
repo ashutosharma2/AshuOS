@@ -98,6 +98,14 @@ Two constraints shape it:
 - Plans now suggest a routine of habits, and a system without one can ask for it.
 - Added a month grid like my paper tracker: days down the side, every habit across, grouped by area of life.
 
+### 14. Showed what it's for, and the year from above
+
+- A vision board of photos and notes, arranged by hand and linked to goals. One of them is on Home each day. It never counts as progress, and photos stay on the device ([ADR-012](adr/012-vision-board-and-year.md)).
+- The whole year on one page, drawn from goals, projects and what was finished, with a theme for each month.
+- Numbers such as weight, with a graph, a seven-day average and a target ([ADR-013](adr/013-numbers-to-follow.md)).
+- One tap moves what's left of today to tomorrow. Nothing else is suggested that day.
+- The ideas came from a year planner and an open dashboard I liked. Streaks and a countdown of the day were left out on purpose: a missed day is never counted against me.
+
 ## R: Results
 
 - Goals and tasks are still there after a page reload in the browser. On macOS the saving code kept its records through three abrupt stops. The iOS simulator version builds.
@@ -105,7 +113,7 @@ Two constraints shape it:
 - The real notification calls work on macOS: seven mornings prepared, replaced and cleared. On an iPhone 16, a test notification arrived.
 - Saving works on the iPhone: a test file was still right after closing and opening the app.
 - The AI made good plans for two different goals on the iPhone, in 5 to 7 seconds and for 1 to 2 US cents each.
-- 345 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, damaged files, and the history. After each step the new code is broken on purpose to check the tests: twelve breaks for saving, fourteen for the history, fourteen for projects and systems, and eighteen for the morning plan were all caught. Of sixteen for the notification, two were missed at first, one of sixteen for goal plans, and three of eighteen for habits. All six now have tests.
+- 423 tests pass, covering contrast, Inter, the parts, navigation, touch sizes, screen readers, the rules behind each section, its loading, empty, error and normal states, saving, restarting, damaged files, and the history. After each step the new code is broken on purpose to check the tests: twelve breaks for saving, fourteen for the history, fourteen for projects and systems, and eighteen for the morning plan were all caught. Of sixteen for the notification, two were missed at first, one of sixteen for goal plans, three of eighteen for habits, and two of twenty-seven for the vision board, the year, numbers and moving tasks. All eight now have tests.
 - The app is installed and opens on an iPhone 16. Its screens haven't been checked there, and no real morning has come yet.
 - Not checked yet: Android and Windows.
 
@@ -121,4 +129,6 @@ Two constraints shape it:
 - **The first notification never arrived on the iPhone.** Asking the phone showed it had never been switched on, because the switch was hidden in Profile. Home now offers it. Lesson: ask the device before reading more code.
 - **The first real plan was good, and the app threw it away.** One name was too long for a check. It now shortens names, and errors show their code.
 - **A system made by a plan was just a to-do list.** Once its tasks were ticked, it had nothing left to do. Systems now run on habits with days and steps.
+- **A chosen photo still said where it was taken.** The photo picker copies that along, whatever its option says. Found by reading its code. AshuOS now removes it before saving.
+- **"Undo" couldn't be read.** It was dark green on dark green, and every test was passing. Found by looking at a picture of the page; a test now checks its contrast.
 - **The iOS Simulator can't run here yet.** Xcode has the iOS tools but no simulator runtime. The app still builds for it.
