@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/storage/app_database.dart';
 import '../../efforts/presentation/effort_providers.dart';
 import '../../tasks/presentation/task_providers.dart';
+import '../../vision/presentation/vision_providers.dart';
 import '../data/local_goal_repository.dart';
 import '../domain/goal.dart';
 
@@ -52,10 +53,11 @@ class GoalsNotifier extends AsyncNotifier<List<Goal>> {
           if (goal.id != id) goal,
       ];
     });
-    // Its tasks, projects and systems have just lost their link to it.
+    // Everything that belonged to it has just lost its link.
     ref
       ..invalidate(tasksProvider)
-      ..invalidate(effortsProvider);
+      ..invalidate(effortsProvider)
+      ..invalidate(visionProvider);
   }
 
   Future<void> _change(

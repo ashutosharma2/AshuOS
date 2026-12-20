@@ -30,6 +30,7 @@ import '../../tasks/domain/task_lists.dart';
 import '../../tasks/presentation/task_form.dart';
 import '../../tasks/presentation/task_list.dart';
 import '../../tasks/presentation/task_providers.dart';
+import '../../vision/presentation/vision_strip.dart';
 import '../domain/goal.dart';
 import 'goal_form.dart';
 import 'goal_providers.dart';
@@ -139,6 +140,7 @@ class _Detail extends ConsumerWidget {
           const SizedBox(height: AppSpacing.large),
           AshuProgressBar(value: goal.progress, label: goal.title),
         ],
+        GoalInspiration(goal.id),
         const SizedBox(height: AppSpacing.section),
         AshuSectionHeader(
           title: goal.milestones.isEmpty ? 'Milestones' : goal.progressText,

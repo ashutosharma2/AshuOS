@@ -23,6 +23,7 @@ import '../../plan/presentation/plan_providers.dart';
 import '../../plan/presentation/suggestion_list.dart';
 import '../../tasks/presentation/task_form.dart';
 import '../../tasks/presentation/task_list.dart';
+import '../../vision/presentation/vision_strip.dart';
 import '../../wake_up/presentation/wake_up_offer.dart';
 import '../domain/greeting.dart';
 
@@ -64,6 +65,7 @@ class HomeScreen extends ConsumerWidget {
           ),
           builder: _Today.new,
         ),
+        const VisionOfTheDay(),
       ],
     );
   }

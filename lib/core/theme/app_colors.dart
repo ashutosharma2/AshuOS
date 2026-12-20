@@ -33,6 +33,10 @@ abstract final class AppColors {
   static const accentBackground = Color(0xFF153B2D);
   static const accentForeground = Color(0xFF07110E);
 
+  /// Paper, for the notes and the edges of photos on the vision board.
+  static const paper = textPrimary;
+  static const paperInk = background;
+
   /// Errors and destructive actions only.
   static const danger = Color(0xFFEB8A84);
 

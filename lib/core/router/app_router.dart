@@ -14,6 +14,7 @@ import '../../features/planner/presentation/plan_screen.dart';
 import '../../features/planner/presentation/planner_settings_screen.dart';
 import '../../features/profile/presentation/profile_screen.dart';
 import '../../features/tasks/presentation/tasks_screen.dart';
+import '../../features/vision/presentation/vision_screen.dart';
 import '../../features/wake_up/presentation/wake_up_screen.dart';
 import '../shell/ashu_shell.dart';
 import '../widgets/ashu_page.dart';
@@ -23,6 +24,7 @@ import 'destinations.dart';
 /// Addresses that are not one of the five main sections.
 abstract final class AppRoutes {
   static final tasks = '${Destination.home.path}/tasks';
+  static final vision = '${Destination.goals.path}/vision';
   static final history = '${Destination.profile.path}/history';
   static final wakeUp = '${Destination.profile.path}/morning';
   static final planner = '${Destination.profile.path}/plans';
@@ -65,6 +67,11 @@ final routerProvider = Provider<GoRouter>((ref) {
                         builder: (_, _) => const Scaffold(body: TasksScreen()),
                       ),
                     if (item == Destination.goals) ...[
+                      // Before the goals, or it would be taken for one.
+                      GoRoute(
+                        path: 'vision',
+                        builder: (_, _) => const VisionScreen(),
+                      ),
                       GoRoute(
                         path: 'work/:id',
                         builder: (_, state) => Scaffold(

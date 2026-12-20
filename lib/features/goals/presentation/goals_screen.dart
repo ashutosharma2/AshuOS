@@ -68,6 +68,10 @@ class _GoalsScreenState extends ConsumerState<GoalsScreen> {
           icon: Icons.add,
           onPressed: _add,
         ),
+        AshuButton.secondary(
+          label: 'Vision board',
+          onPressed: () => context.go(AppRoutes.vision),
+        ),
       ],
       children: [
         Wrap(
