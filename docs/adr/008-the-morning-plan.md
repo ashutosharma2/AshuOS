@@ -34,6 +34,8 @@ Three rules keep it balanced:
 
 Each suggestion can be added to today, opened, or skipped until tomorrow. Nothing changes until then. The same records always give the same suggestions: there's no randomness and no outside service.
 
+**Added 2026-12-20:** what's left of today can be moved to tomorrow in one tap. Nothing else is suggested for the rest of that day, so letting go of it doesn't fill it up again. It can be undone.
+
 The plan is worked out again when the app comes to the front and when a new day starts. The date is checked every minute, because a single timer set for midnight can stall while a computer sleeps.
 
 Alternatives considered:

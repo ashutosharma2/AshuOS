@@ -14,16 +14,21 @@ class AshuSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: AppSpacing.small),
-      child: Row(
-        children: [
-          Expanded(
-            child: Semantics(
+      child: SizedBox(
+        width: double.infinity,
+        // With large text the action moves below the title.
+        child: Wrap(
+          alignment: WrapAlignment.spaceBetween,
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: AppSpacing.compact,
+          children: [
+            Semantics(
               header: true,
               child: Text(title, style: AppText.sectionTitle),
             ),
-          ),
-          ?action,
-        ],
+            ?action,
+          ],
+        ),
       ),
     );
   }

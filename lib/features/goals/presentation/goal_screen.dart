@@ -24,12 +24,14 @@ import '../../efforts/domain/effort.dart';
 import '../../efforts/presentation/effort_card.dart';
 import '../../efforts/presentation/effort_form.dart';
 import '../../efforts/presentation/effort_providers.dart';
+import '../../numbers/presentation/number_list.dart';
 import '../../planner/presentation/plan_offer.dart';
 import '../../tasks/domain/task.dart';
 import '../../tasks/domain/task_lists.dart';
 import '../../tasks/presentation/task_form.dart';
 import '../../tasks/presentation/task_list.dart';
 import '../../tasks/presentation/task_providers.dart';
+import '../../vision/presentation/vision_strip.dart';
 import '../domain/goal.dart';
 import 'goal_form.dart';
 import 'goal_providers.dart';
@@ -139,6 +141,7 @@ class _Detail extends ConsumerWidget {
           const SizedBox(height: AppSpacing.large),
           AshuProgressBar(value: goal.progress, label: goal.title),
         ],
+        GoalInspiration(goal.id),
         const SizedBox(height: AppSpacing.section),
         AshuSectionHeader(
           title: goal.milestones.isEmpty ? 'Milestones' : goal.progressText,
@@ -177,6 +180,7 @@ class _Detail extends ConsumerWidget {
             ),
           ),
         PlanOffer(goal),
+        GoalNumbers(goal.id),
         const SizedBox(height: AppSpacing.section),
         const AshuSectionHeader(title: 'Projects and systems'),
         // The open ones first.

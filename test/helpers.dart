@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:ashuos/app.dart';
@@ -12,10 +13,15 @@ import 'package:ashuos/features/goals/domain/goal.dart';
 import 'package:ashuos/features/habits/data/habit_record.dart';
 import 'package:ashuos/features/habits/domain/habit.dart';
 import 'package:ashuos/features/history/data/history_store.dart';
+import 'package:ashuos/features/numbers/data/measure_record.dart';
+import 'package:ashuos/features/numbers/domain/measure.dart';
 import 'package:ashuos/features/planner/domain/goal_plan.dart';
 import 'package:ashuos/features/planner/presentation/planner_providers.dart';
 import 'package:ashuos/features/tasks/data/task_record.dart';
 import 'package:ashuos/features/tasks/domain/task.dart';
+import 'package:ashuos/features/vision/data/vision_record.dart';
+import 'package:ashuos/features/vision/domain/vision_item.dart';
+import 'package:ashuos/features/vision/presentation/vision_providers.dart';
 import 'package:ashuos/features/wake_up/domain/wake_up.dart';
 import 'package:ashuos/features/wake_up/presentation/wake_up_providers.dart';
 import 'package:flutter/services.dart';
@@ -101,12 +107,44 @@ class FakePlanner implements GoalPlanner {
   }
 }
 
+/// Keeps photos only as long as the test.
+class FakePhotos implements PhotoStore {
+  final saved = <String, Uint8List>{};
+
+  @override
+  Future<void> save(String id, Uint8List bytes) async => saved[id] = bytes;
+
+  @override
+  Future<Uint8List?> read(String id) async => saved[id];
+
+  @override
+  Future<void> delete(String id) async => saved.remove(id);
+}
+
+/// Stands in for the photo library.
+class FakePhotoPicker implements PhotoPicker {
+  FakePhotoPicker([this.answer]);
+
+  Future<PickedPhoto?> Function()? answer;
+
+  @override
+  Future<PickedPhoto?> pick() async => answer?.call();
+}
+
+/// The smallest PNG there is.
+final tinyPhoto = base64Decode(
+  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGA'
+  'WjR9awAAAABJRU5ErkJggg==',
+);
+
 /// A database that lives only as long as the test.
 Future<Database> memoryDatabase({
   List<Goal> goals = const [],
   List<Task> tasks = const [],
   List<Effort> efforts = const [],
   List<Habit> habits = const [],
+  List<VisionItem> vision = const [],
+  List<Measure> numbers = const [],
 }) async {
   // Its pauses never end while a test holds the clock still.
   disableSembastCooperator();
@@ -124,6 +162,14 @@ Future<Database> memoryDatabase({
   }
   for (final habit in habits) {
     await Stores.habits.record(habit.id).put(database, habitToRecord(habit));
+  }
+  for (final item in vision) {
+    await Stores.vision.record(item.id).put(database, visionToRecord(item));
+  }
+  for (final measure in numbers) {
+    await Stores.numbers
+        .record(measure.id)
+        .put(database, measureToRecord(measure));
   }
   // Opening the real database does this too.
   await fillHistory(database);
@@ -150,6 +196,8 @@ Future<Database> pumpApp(
   FakeAlerts? alerts,
   FakeVault? vault,
   FakePlanner? planner,
+  FakePhotos? photos,
+  FakePhotoPicker? picker,
   List<Override> overrides = const [],
 }) async {
   final saved =
@@ -175,6 +223,8 @@ Future<Database> pumpApp(
         deviceAlertsProvider.overrideWithValue(alerts ?? FakeAlerts()),
         keyVaultProvider.overrideWithValue(vault ?? FakeVault()),
         goalPlannerProvider.overrideWithValue(planner ?? FakePlanner()),
+        photoStoreProvider.overrideWith((_) => photos ?? FakePhotos()),
+        photoPickerProvider.overrideWithValue(picker ?? FakePhotoPicker()),
       ],
       child: const AshuApp(),
     ),

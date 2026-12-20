@@ -3,7 +3,7 @@
 ## Summary (SOART)
 
 - **Scenario:** AshuOS turns a personal vision into goals, systems and daily actions, and tracks the progress they create, in one Flutter app for mobile, desktop and web.
-- **Obstacle:** goals, systems, habits and tasks are real and saved, while memories and stats still show sample content. The two must never mix.
+- **Obstacle:** goals, systems, habits, tasks, numbers and the vision board are real and saved, while memories and stats still show sample content. The two must never mix.
 - **Action:** one diagram per view of the system, drawn from the code as it is. Solid lines and boxes are built; dashed ones are planned.
 - **Result:** the app's parts, the chain and the data flow.
 - **Troubleshooting:** the diagrams are only useful while they're accurate, so they're updated at the end of every phase, alongside the README.
@@ -30,34 +30,34 @@ flowchart TB
     Tokens["Design tokens<br/>colours, text, spacing, breakpoints"] --> Theme
     Tokens --> Parts["Reusable parts"]
     Router --> Shell["Navigation shell"]
-    Shell --> Screens["Home, All tasks, Goals, Projects and systems,<br/>Habits, Memories, Profile, History, Design system"]
+    Shell --> Screens["Home, All tasks, Goals, Projects and systems,<br/>Vision board, Year, Habits, Numbers, Memories, Profile, History, Design system"]
     Parts --> Screens
     Clock["Clock (Riverpod)"] --> Screens
 ```
 
 ## 2. The chain
 
-The order comes from the product spec, and the links from [ADR-004](adr/004-how-goals-and-tasks-link.md), [ADR-007](adr/007-projects-and-systems.md) and [ADR-011](adr/011-systems-run-on-habits.md). A task belongs to one goal at most, and to one project or system at most. A habit belongs to one system at most, and a system runs on its habits. Finished milestones move a goal's progress; finished tasks and habits don't.
+The order comes from the product spec, and the links from [ADR-004](adr/004-how-goals-and-tasks-link.md), [ADR-007](adr/007-projects-and-systems.md) and [ADR-011](adr/011-systems-run-on-habits.md). A task belongs to one goal at most, and to one project or system at most. A habit belongs to one system at most, and a system runs on its habits. Finished milestones move a goal's progress; finished tasks and habits don't. A picture or note on the vision board ([ADR-012](adr/012-vision-board-and-year.md)) and a number ([ADR-013](adr/013-numbers-to-follow.md)) belong to one goal at most, and never move its progress.
 
 ```mermaid
 flowchart LR
     Why["Why it matters<br/>(words on the goal)"] --> Goals --> Milestones --> Tasks
     Goals --> Tasks
     Milestones -- "finished ones" --> Progress["Goal progress"]
-    Vision["Vision items"] -.-> Goals
+    Vision["Vision board<br/>(photos and notes)"] -- "inspiration only,<br/>never progress" --> Goals
+    Numbers["Numbers<br/>(a value a day, a target)"] -- "shown beside it,<br/>never progress" --> Goals
     Goals --> Work["Projects and systems"] --> Tasks
     Work --> Habits["Habits<br/>(days, steps, small version)"]
     Progress -.-> Reflection
     Reflection -. "adjust" .-> Goals
-    Image["Vision Board image"] -. "inspiration only,<br/>never progress" .-> Vision
 
-    class Vision,Reflection,Image planned
+    class Reflection planned
     classDef planned stroke-dasharray: 5 5
 ```
 
 ## 3. Data flow
 
-Each screen asks a repository for its content. Goals, projects, systems, habits and tasks are saved on the device ([ADR-005](adr/005-save-on-the-device.md)). Memories and stats are still invented sample content, kept only while the app is open.
+Each screen asks a repository for its content. Goals, projects, systems, habits, tasks, numbers, the vision board and month themes are saved on the device ([ADR-005](adr/005-save-on-the-device.md)). Photos are kept beside the records, not in them ([ADR-012](adr/012-vision-board-and-year.md)). Memories and stats are still invented sample content, kept only while the app is open.
 
 Changes run one at a time, and a screen updates only after the change is saved.
 
@@ -66,11 +66,13 @@ Finishing a task, milestone, project or goal saves one entry in the history, in 
 ```mermaid
 flowchart LR
     Screens --> Logic["App logic (Riverpod)"] --> Repos["Repositories"]
-    Repos -- "goals, projects, systems,<br/>habits, tasks, history" --> Device[("Saved on the device<br/>(sembast)")]
+    Repos -- "goals, projects, systems, habits,<br/>tasks, numbers, board, history" --> Device[("Saved on the device<br/>(sembast)")]
+    Picker["The system's<br/>photo picker"] -- "only what I pick" --> Photos[("Photos, in the app's<br/>private folder")]
+    Photos --> Screens
     Repos -- "memories, stats" --> Sample["Sample content"]
     Repos -.-> Supabase[("Supabase, phase K")]
     Device -- "finished things" --> History
-    History --> Screen["History screen"]
+    History --> Screen["History screen"] & Year["Year at a glance"]
     History -.-> Grid["Activity grid"] & Stats["Character stats"] & Recaps
 
     class Supabase,Grid,Stats,Recaps planned
@@ -91,6 +93,8 @@ flowchart LR
     Rules --> Suggest["Up to three suggestions,<br/>with reasons"]
     Suggest -- "add to today" --> Records
     Suggest -- "not today" --> Skips
+    Rest["Move the rest<br/>to tomorrow"] -- "new day for each task" --> Records
+    Rest -- "nothing else today" --> Skips
     Rules -- "the next seven mornings" --> Notice["Morning notifications,<br/>kept by the device"]
     Calendar["Calendar, with permission"] -.-> Rules
 

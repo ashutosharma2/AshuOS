@@ -1,7 +1,9 @@
 import 'package:ashuos/features/efforts/domain/effort.dart';
 import 'package:ashuos/features/goals/domain/goal.dart';
 import 'package:ashuos/features/habits/domain/habit.dart';
+import 'package:ashuos/features/numbers/domain/measure.dart';
 import 'package:ashuos/features/tasks/domain/task.dart';
+import 'package:ashuos/features/vision/domain/vision_item.dart';
 import 'package:ashuos/shared/models/life_area.dart';
 
 /// A Thursday evening. Every test that starts the app starts it now.
@@ -199,4 +201,69 @@ Habit testHabit(
   smallVersion: smallVersion,
   createdAt: DateTime(2026, 11, 1, 9, createdMinute),
   doneOn: {for (final day in doneOn) day: day.add(const Duration(hours: 12))},
+);
+
+/// Invented things for the vision board.
+VisionItem testNote(
+  String id, {
+  String? words,
+  String? goalId,
+  double x = 0.5,
+  double y = 0.3,
+  double size = 0.4,
+  double angle = 0,
+  int layer = 0,
+  int createdMinute = 0,
+}) => VisionItem(
+  id: id,
+  words: words ?? 'Note $id',
+  goalId: goalId,
+  x: x,
+  y: y,
+  size: size,
+  angle: angle,
+  layer: layer,
+  createdAt: DateTime(2026, 12, 1, 9, createdMinute),
+);
+
+VisionItem testPhoto(
+  String id, {
+  String words = '',
+  String? goalId,
+  double ratio = 1.5,
+  double x = 0.5,
+  double y = 0.3,
+  int layer = 0,
+  int createdMinute = 0,
+}) => VisionItem(
+  id: id,
+  photoRatio: ratio,
+  words: words,
+  goalId: goalId,
+  x: x,
+  y: y,
+  size: 0.4,
+  layer: layer,
+  createdAt: DateTime(2026, 12, 1, 9, createdMinute),
+);
+
+/// An invented number. Each value is for a day counted back from [testToday].
+Measure testNumber(
+  String id, {
+  String? title,
+  String unit = 'kg',
+  String? goalId,
+  double? target,
+  Map<int, double> daysAgo = const {},
+}) => Measure(
+  id: id,
+  title: title ?? 'Number $id',
+  unit: unit,
+  goalId: goalId,
+  target: target,
+  createdAt: DateTime(2026, 11, 1, 9),
+  values: {
+    for (final MapEntry(:key, :value) in daysAgo.entries)
+      DateTime(2026, 12, 3 - key): value,
+  },
 );

@@ -21,9 +21,16 @@ class LocalTaskRepository implements TaskRepository {
   }
 
   @override
-  Future<void> save(Task task) => _database.transaction((transaction) async {
-    await Stores.tasks.record(task.id).put(transaction, taskToRecord(task));
-    await matchHistory(transaction, historyOfTask(task));
+  Future<void> save(Task task) => saveAll([task]);
+
+  @override
+  Future<void> saveAll(List<Task> tasks) => _database.transaction((
+    transaction,
+  ) async {
+    for (final task in tasks) {
+      await Stores.tasks.record(task.id).put(transaction, taskToRecord(task));
+      await matchHistory(transaction, historyOfTask(task));
+    }
   });
 
   @override

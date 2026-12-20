@@ -45,6 +45,9 @@ class FakeLife
   Future<void> save(Object item) => throw UnimplementedError();
 
   @override
+  Future<void> saveAll(List<Object> tasks) => throw UnimplementedError();
+
+  @override
   Future<void> delete(String id) => throw UnimplementedError();
 
   List<Override> get overrides => [

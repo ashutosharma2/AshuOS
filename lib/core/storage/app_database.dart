@@ -39,6 +39,15 @@ abstract final class Stores {
   /// What is done again and again, and the days it was done (ADR-011).
   static final habits = stringMapStoreFactory.store('habits');
 
+  /// What is on the vision board (ADR-012). The photos are kept beside it.
+  static final vision = stringMapStoreFactory.store('vision');
+
+  /// What each month is about (ADR-012).
+  static final months = stringMapStoreFactory.store('months');
+
+  /// Numbers followed over time, with their values (ADR-013).
+  static final numbers = stringMapStoreFactory.store('numbers');
+
   /// Choices about how the app behaves, one record each.
   static final settings = stringMapStoreFactory.store('settings');
 

@@ -29,24 +29,29 @@ class TasksNotifier extends AsyncNotifier<List<Task>> {
   });
 
   Future<void> setDone(String id, {required bool done}) => _edit(
-    id,
+    {id},
     (task) => task.isDone == done
         ? task
         : task.finished(done ? ref.read(clockProvider)() : null),
   );
 
-  Future<void> planFor(String id, DateTime day) =>
-      _edit(id, (task) => task.plannedFor(day));
+  Future<void> planFor(String id, DateTime day) => planEach({id: day});
 
-  /// Changes the task as it is now. Does nothing if it has been removed.
-  Future<void> _edit(String id, Task Function(Task task) edit) =>
+  /// Plans each of these tasks for its day, all together.
+  Future<void> planEach(Map<String, DateTime> days) =>
+      _edit({...days.keys}, (task) => task.plannedFor(days[task.id]!));
+
+  /// Changes the tasks as they are now. Leaves out those that have been
+  /// removed.
+  Future<void> _edit(Set<String> ids, Task Function(Task task) edit) =>
       _change((repository, tasks) async {
         final result = [
-          for (final task in tasks) task.id == id ? edit(task) : task,
+          for (final task in tasks) ids.contains(task.id) ? edit(task) : task,
         ];
-        for (final task in result) {
-          if (task.id == id) await repository.save(task);
-        }
+        await repository.saveAll([
+          for (final task in result)
+            if (ids.contains(task.id)) task,
+        ]);
         return result;
       });
 

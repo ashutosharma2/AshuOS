@@ -45,6 +45,17 @@ class LocalGoalRepository implements GoalRepository {
       Filter.equals('goalId', id),
       (task) => {...task, 'goalId': null, 'milestoneId': null},
     );
+    await _unlink(transaction, Stores.vision, id);
+    await _unlink(transaction, Stores.numbers, id);
     await Stores.goals.record(id).delete(transaction);
   });
 }
+
+/// Takes the goal away from the records of a kind that has no history.
+Future<void> _unlink(
+  Transaction transaction,
+  StoreRef<String, Map<String, Object?>> store,
+  String goalId,
+) => store.update(transaction, {
+  'goalId': null,
+}, finder: Finder(filter: Filter.equals('goalId', goalId)));

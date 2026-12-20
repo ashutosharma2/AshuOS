@@ -36,11 +36,14 @@ Work in order. A phase starts when the one before it works and is tested.
 - [ ] Correct the day something was finished, such as ticking yesterday's task this morning
 - [x] Projects and systems: create, edit, finish or stop, delete, with tasks (ADR-007)
 - [x] Habits: days, how long, steps for each time, a small version for hard days, inside a system or on their own; ticked on Home, on the habit and in a month grid by area of life (ADR-011)
-- [ ] Numbers to track, such as weight, with a graph
+- [x] Numbers to track, such as weight, with a graph and a target (ADR-013)
 - [ ] A reminder for each habit, at its own time
-- [ ] Vision items
+- [x] Vision items: photos and notes, linked to goals (ADR-012)
+- [x] The year at a glance, and a page and theme for each month (ADR-012)
+- [ ] Trips, birthdays and other dates on the year
 - [ ] Goals: importance. Milestones: target dates and their own order
-- [ ] Tasks: postpone, cancel, deadlines, and which must come first
+- [x] Tasks: move the rest of today to tomorrow, with undo
+- [ ] Tasks: cancel, deadlines, and which must come first
 - [x] Refresh Today when the app stays open past midnight
 
 ## D Daily planner (moved ahead of the rest of C)
@@ -70,7 +73,9 @@ Work in order. A phase starts when the one before it works and is tested.
 - [ ] Create, photos, timeline, gallery, search, collections
 
 ## I Vision Board
-- [ ] Image layout, uploads, links, collections, notes, goal connections; then look into Pinterest
+- [x] Photos and notes to arrange freely, full screen, goal connections (ADR-012)
+- [ ] Links and collections; then look into Pinterest
+- [ ] Android: get a photo back when the system closed the app during the choice
 
 ## J Notifications
 - [ ] Preferences, quiet hours and limits; on-device reminders first

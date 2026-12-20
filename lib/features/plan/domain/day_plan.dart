@@ -11,6 +11,10 @@ import '../../tasks/domain/task_lists.dart';
 /// finishing early never brings more work.
 const fullDay = 3;
 
+/// The key that turns down every suggestion of a day, once the rest of it has
+/// been moved to tomorrow.
+const wholeDay = 'day';
+
 /// A goal with nothing finished for this many days counts as quiet.
 const quietAfter = 7;
 
@@ -117,8 +121,7 @@ class DayPlan {
 
   /// What is still to do today, in order: tasks, then routines.
   List<String> get open => [
-    for (final task in today.first.followedBy(today.others))
-      if (!task.isDone) task.title,
+    for (final task in today.open) task.title,
     for (final habit in routines)
       if (!habit.isDoneOn(_day)) habit.title,
   ];
@@ -224,13 +227,13 @@ List<Suggestion> _suggest(
   Set<String> skipped,
   DateTime date,
 ) {
-  final planned = [...today.first, ...today.others];
+  final planned = [...today.planned];
   final room =
       fullDay -
       planned.length -
       routines.length -
       today.anyDay.where((t) => t.isDone).length;
-  if (room <= 0) return const [];
+  if (room <= 0 || skipped.contains(wholeDay)) return const [];
 
   final goalById = {for (final goal in goals) goal.id: goal};
   final effortById = {for (final effort in efforts) effort.id: effort};
@@ -386,4 +389,7 @@ abstract interface class SkipRepository {
 
   /// Remembers the skip for that day only. Earlier days are forgotten.
   Future<void> skip(DateTime day, String key);
+
+  /// Takes a skip of that day back.
+  Future<void> unskip(DateTime day, String key);
 }

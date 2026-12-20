@@ -13,6 +13,8 @@ class AshuDateField extends StatelessWidget {
     required this.today,
     required this.onChanged,
     this.emptyText = 'No date',
+    this.canClear = true,
+    this.error,
     super.key,
   });
 
@@ -21,6 +23,12 @@ class AshuDateField extends StatelessWidget {
   final DateTime today;
   final ValueChanged<DateTime?> onChanged;
   final String emptyText;
+
+  /// Whether the day can be left out.
+  final bool canClear;
+
+  /// Says what is wrong and how to fix it.
+  final String? error;
 
   Future<void> _choose(BuildContext context) async {
     final chosen = await showDatePicker(
@@ -84,7 +92,7 @@ class AshuDateField extends StatelessWidget {
                 ),
               ),
             ),
-            if (value != null)
+            if (value != null && canClear)
               AshuIconButton(
                 icon: Icons.close,
                 label: 'Clear $label',
@@ -92,6 +100,13 @@ class AshuDateField extends StatelessWidget {
               ),
           ],
         ),
+        if (error != null) ...[
+          const SizedBox(height: AppSpacing.micro),
+          Text(
+            error!,
+            style: AppText.metadata.copyWith(color: AppColors.danger),
+          ),
+        ],
       ],
     );
   }

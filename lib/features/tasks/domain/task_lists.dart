@@ -31,18 +31,20 @@ class TodayTasks {
 
   bool get isEmpty => total == 0 && anyDay.isEmpty;
 
-  Iterable<Task> get _planned => first.followedBy(others);
+  /// Everything planned for today or earlier, in order.
+  Iterable<Task> get planned => first.followedBy(others);
 
-  Iterable<Task> get _open => _planned.where((task) => !task.isDone);
+  /// What is planned and still to do.
+  Iterable<Task> get open => planned.where((task) => !task.isDone);
 
-  int get doneCount => total - _open.length;
+  int get doneCount => total - open.length;
 
   /// Minutes still to do, from the tasks that have an estimate.
   int get minutesLeft =>
-      _open.fold(0, (total, task) => total + (task.minutes ?? 0));
+      open.fold(0, (total, task) => total + (task.minutes ?? 0));
 
   /// Whether some of what is left has no estimate.
-  bool get someUnknown => _open.any((task) => task.minutes == null);
+  bool get someUnknown => open.any((task) => task.minutes == null);
 }
 
 /// Tasks still to do: the soonest day first, then those without a day.

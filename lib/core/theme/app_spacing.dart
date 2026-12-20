@@ -32,6 +32,9 @@ abstract final class AppSizes {
   static const double bottomBar = 60;
   static const double maxContent = 1080;
   static const double maxReading = 560;
+
+  /// The vision board on a wide screen.
+  static const double maxBoard = 640;
 }
 
 /// Animation timings.
