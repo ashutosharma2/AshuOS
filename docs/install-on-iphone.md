@@ -29,7 +29,7 @@ In AshuOS on the iPhone, Home offers it: tap **Turn on**, then **Allow**, and ch
 
 ## Every 7 days
 
-An app signed with a free account stops opening after 7 days. With the iPhone on the same Wi-Fi, run step 5 again. Don't delete the app first: deleting it deletes what's saved in it.
+An app signed with a free account stops opening after 7 days. Then run step 5 again, with the iPhone unlocked and on the same Wi-Fi. Doing it earlier doesn't help: Xcode keeps using the old signing until it has run out. Don't delete the app first: deleting it deletes what's saved in it.
 
 ## Good to know
 

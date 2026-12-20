@@ -10,7 +10,7 @@ Systems now run on habits, and a plan suggests a routine. No plan has been used 
 4. Suggest the next tasks once the first ones are done.
 5. Put one picture and one number on the AWS goal, and give this month a theme. Does it help, or is it one more thing to keep up?
 
-Also still open: look at every screen on the iPhone (on the vision board: choosing a photo, dragging and pinching), and see a real morning there. Reinstall before 2026-12-21, when the free signing runs out.
+Also still open: look at every screen on the iPhone (on the vision board: choosing a photo, dragging and pinching), and see a real morning there. The free signing runs out on 2026-12-21 at 10:14: install again after that, with the iPhone unlocked.
 
 Done when: three real goals have plans worth keeping.
 

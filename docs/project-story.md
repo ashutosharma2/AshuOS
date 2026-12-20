@@ -131,4 +131,5 @@ Two constraints shape it:
 - **A system made by a plan was just a to-do list.** Once its tasks were ticked, it had nothing left to do. Systems now run on habits with days and steps.
 - **A chosen photo still said where it was taken.** The photo picker copies that along, whatever its option says. Found by reading its code. AshuOS now removes it before saving.
 - **"Undo" couldn't be read.** It was dark green on dark green, and every test was passing. Found by looking at a picture of the page; a test now checks its contrast.
+- **Installing again didn't renew the seven days.** A new build still carried the old signing, with the same last day. Found by reading the date inside the app. It only renews once the old one has run out.
 - **The iOS Simulator can't run here yet.** Xcode has the iOS tools but no simulator runtime. The app still builds for it.
